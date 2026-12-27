@@ -75,6 +75,12 @@
     svg { width: 100%; height: auto; display: block; }
     .slice { cursor: pointer; transition: opacity 0.15s; }
     .slice:hover { opacity: 0.88; }
+    .legend {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-top: 6px; font-size: 11px; color: var(--sub); font-weight: 700;
+    }
+    .lg-item { display: inline-flex; align-items: center; gap: 4px; }
+    .lg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .detail-box {
       margin-top: 8px; background: var(--card2); border-radius: 10px; padding: 9px 11px;
       border-left: 4px solid var(--accent); font-size: 12px; line-height: 1.4;
@@ -93,7 +99,7 @@
       padding: 8px 10px; margin: 8px 0; cursor: pointer;
     }
     .toggle-row span { font-size: 12px; font-weight: 700; }
-    .toggle-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .toggle-row input { width: 17px; height: 17px; accent-color: #e64980; }
     .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
     .chip {
       background: var(--card2); border: 1px solid var(--line); color: var(--sub);
@@ -231,6 +237,15 @@
       <svg id="clockSvg" viewBox="0 0 360 360"></svg>
     </div>
 
+    <div class="legend">
+      <span class="lg-item"><span class="lg-dot" style="background:#7950f2"></span>통잠</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#e64980"></span>쪽잠</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#0ca678"></span>근무</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#f08c00"></span>준비·식사</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#15aabf"></span>체크</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#4b5c77"></span>자유</span>
+    </div>
+
     <div class="detail-box" id="detailBox">
       <div class="detail-txt">
         <div class="detail-time">시계 구간을 터치해 봐</div>
@@ -246,16 +261,16 @@
 
     <div class="slider-box" id="sliderBox" style="display:none;">
       <div class="sl-row">
-        <div class="sl-head"><span>🌙 1차 수면 취침 (15분)</span><span id="bedVal">02:00 → 기상 10:00</span></div>
+        <div class="sl-head"><span>🌙 1차 통잠 취침 (15분)</span><span id="bedVal">02:00 → 기상 10:00</span></div>
         <input type="range" id="bedSlider" min="0" max="95" step="1" oninput="onSliderChange()">
       </div>
       <div class="sl-row">
-        <div class="sl-head"><span>😴 1차 수면 길이 (15분)</span><span id="durVal">8시간</span></div>
+        <div class="sl-head"><span>😴 1차 통잠 길이 (15분)</span><span id="durVal">8시간</span></div>
         <input type="range" id="durSlider" min="1.5" max="10.5" step="0.25" value="8" oninput="onSliderChange()">
       </div>
 
       <label class="toggle-row">
-        <span>➕ 2차 보충잠 · 쪽잠 켜기 (분할 수면)</span>
+        <span>🩷 2차 보충잠 · 쪽잠 켜기 (분할 수면)</span>
         <input type="checkbox" id="napToggle" onchange="onNapToggle()">
       </label>
 
@@ -356,11 +371,12 @@
         <div class="field">
           <label>카테고리</label>
           <select id="edCat">
-            <option value="수면">수면 (파랑)</option>
+            <option value="수면">통잠·수면 (보라)</option>
+            <option value="쪽잠">쪽잠·2차잠 (핑크)</option>
             <option value="근무">근무 (초록)</option>
             <option value="준비식사">준비식사 (주황)</option>
-            <option value="핵심체크">핵심체크 (민트)</option>
-            <option value="자유">자유 (보라)</option>
+            <option value="핵심체크">핵심체크 (청록)</option>
+            <option value="자유">자유 (블루그레이)</option>
           </select>
         </div>
         <div class="field full"><label>메모</label><input type="text" id="edMemo" placeholder="핵심 체크·메모 입력"></div>
@@ -379,18 +395,31 @@
   const API_URL = 'https://script.google.com/macros/s/AKfycbyqSH2HmJ3VpAWTJmr9pvt4siZCg3XeELfzIMYAk-UBxJnW9q7OW1aWgI9LuSYzYTua/exec';
 
   const CAT_COLOR = {
-    '수면': '#3b5bdb', '근무': '#0ca678', '준비식사': '#f08c00',
-    '자유': '#845ef7', '핵심체크': '#20c997'
+    '수면': '#7950f2',
+    '쪽잠': '#e64980',
+    '근무': '#0ca678',
+    '준비식사': '#f08c00',
+    '핵심체크': '#15aabf',
+    '자유': '#4b5c77'
   };
 
+  function getItemColor(it) {
+    if (!it) return CAT_COLOR['자유'];
+    if (it.category === '쪽잠') return CAT_COLOR['쪽잠'];
+    if (it.category !== '근무' && /쪽잠|낮잠|2차\s*잠|2차\s*보충/.test(String(it.label || ''))) {
+      return CAT_COLOR['쪽잠'];
+    }
+    return CAT_COLOR[it.category] || CAT_COLOR['자유'];
+  }
+
   const PRESET_DEF = {
-    'D':   { shift: 'D',   bed: 22.0, dur: 7.5, napOn: false, napStart: 15.5, napDur: 0.5 },
-    'E':   { shift: 'E',   bed: 2.0,  dur: 8.0, napOn: false, napStart: 12.0, napDur: 0.5 },
-    'N':   { shift: 'N',   bed: 8.5,  dur: 7.0, napOn: false, napStart: 19.0, napDur: 1.5 },
-    'OFF': { shift: 'OFF', bed: 23.5, dur: 8.5, napOn: false, napStart: 13.5, napDur: 0.5 },
-    'D2E': { shift: 'D→E', bed: 0.5,  dur: 8.5, napOn: false, napStart: 15.5, napDur: 0.5 },
-    'E2D': { shift: 'E→D', bed: 0.5,  dur: 5.0, napOn: true,  napStart: 21.5, napDur: 2.5 },
-    'N2O': { shift: 'N→OFF', bed: 8.5, dur: 4.0, napOn: true, napStart: 23.0, napDur: 1.0 }
+    'D':   { shift: 'D',     bed: 22.0, dur: 7.5, napOn: false, napStart: 15.5, napDur: 0.5 },
+    'E':   { shift: 'E',     bed: 2.0,  dur: 8.0, napOn: false, napStart: 12.0, napDur: 0.5 },
+    'N':   { shift: 'N',     bed: 8.5,  dur: 7.0, napOn: false, napStart: 19.0, napDur: 1.5 },
+    'OFF': { shift: 'OFF',   bed: 23.5, dur: 8.5, napOn: false, napStart: 13.5, napDur: 0.5 },
+    'D2E': { shift: 'D→E',   bed: 0.5,  dur: 8.5, napOn: false, napStart: 15.5, napDur: 0.5 },
+    'E2D': { shift: 'E→D',   bed: 0.5,  dur: 5.0, napOn: true,  napStart: 21.5, napDur: 2.5 },
+    'N2O': { shift: 'N→OFF', bed: 8.5,  dur: 4.0, napOn: true,  napStart: 23.0, napDur: 1.0 }
   };
 
   let sheetData = { schedules: { '나': [], '와이프': [] }, recentLogs: [], allLogs: [], duties: {} };
@@ -686,22 +715,22 @@
     }
 
     hasConflict = false;
-    const paintSleep = (startHr, lengthHr, label, memo) => {
+    const paintSleep = (startHr, lengthHr, label, cat, memo) => {
       const sIdx = Math.round((((startHr % 24) + 24) % 24) * 60);
       const count = Math.round(lengthHr * 60);
       for (let k = 0; k < count; k++) {
         const idx = (sIdx + k) % 1440;
         if (workMask[idx]) hasConflict = true;
-        else slots[idx] = { label, category: '수면', memo };
+        else slots[idx] = { label, category: cat, memo };
       }
     };
 
     const mainLabel = napOn ? `1차 수면 ${formatDur(durHr)}` : `통잠 ${formatDur(durHr)}`;
-    paintSleep(bedHr, durHr, mainLabel, '나비엔 매트 35도 · 깊은 통잠 구간');
+    paintSleep(bedHr, durHr, mainLabel, '수면', '나비엔 매트 35도 · 깊은 통잠 구간');
 
     if (napOn) {
       const napLabel = napDurHr <= 0.75 ? `쪽잠 ${formatDur(napDurHr)}` : `2차 잠 ${formatDur(napDurHr)}`;
-      paintSleep(napStartHr, napDurHr, napLabel, '분할·보충 수면 (알람 필수)');
+      paintSleep(napStartHr, napDurHr, napLabel, '쪽잠', '분할·보충 수면 (알람 필수)');
     }
 
     const shiftText = (PRESET_DEF[modeKey] && PRESET_DEF[modeKey].shift) || modeKey;
@@ -761,7 +790,8 @@
   function renderAll() {
     let sleepMin = 0;
     curItems.forEach(it => {
-      if (it.category === '수면') sleepMin += Math.max(0, toMin(it.end) - toMin(it.start));
+      const isCountedSleep = it.category === '수면' || (it.category === '쪽잠' && !/선택/.test(String(it.label || '')));
+      if (isCountedSleep) sleepMin += Math.max(0, toMin(it.end) - toMin(it.start));
     });
     const sleepHr = sleepMin / 60;
 
@@ -810,7 +840,7 @@
       const [x2, y2] = polar(cx, cy, rOut, a2);
       const [x3, y3] = polar(cx, cy, rIn, a2);
       const [x4, y4] = polar(cx, cy, rIn, a1);
-      const col = CAT_COLOR[it.category] || '#845ef7';
+      const col = getItemColor(it);
       const d = `M ${x1} ${y1} A ${rOut} ${rOut} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 ${large} 0 ${x4} ${y4} Z`;
       html += `<path class="slice" d="${d}" fill="${col}" stroke="#111318" stroke-width="1.8" onclick="selectSlice(${idx})"/>`;
 
@@ -838,7 +868,7 @@
     const [nx1, ny1] = polar(cx, cy, rIn - 4, nowDeg);
     const [nx2, ny2] = polar(cx, cy, rOut + 4, nowDeg);
     html += `<line x1="${nx1}" y1="${ny1}" x2="${nx2}" y2="${ny2}" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>`;
-    html += `<circle cx="${nx2}" cy="${ny2}" r="4" fill="#ff6b6b"/>`;
+    html += `<circle cx="${nx2}" cy="${ny2}" r="4.2" fill="#ff6b6b" stroke="#ffffff" stroke-width="1.2"/>`;
 
     const smTotal = Math.round(sleepHr * 60);
     const sh = Math.floor(smTotal / 60), sm = smTotal % 60;
@@ -857,7 +887,7 @@
     if (!it) return;
     selectedIdx = idx;
     const box = document.getElementById('detailBox');
-    box.style.borderLeftColor = CAT_COLOR[it.category] || '#5b8cff';
+    box.style.borderLeftColor = getItemColor(it);
     box.querySelector('.detail-time').textContent = `${it.start} ~ ${it.end} · ${it.label}`;
     box.querySelector('.detail-memo').textContent = it.memo || '메모 없음';
     document.getElementById('detailEditBtn').style.display = 'inline-block';
@@ -867,7 +897,7 @@
     const wrap = document.getElementById('scheduleList');
     wrap.innerHTML = curItems.map((it, idx) => `
       <div class="list-item" onclick="selectSlice(${idx})">
-        <div class="dot" style="background:${CAT_COLOR[it.category] || '#845ef7'}"></div>
+        <div class="dot" style="background:${getItemColor(it)}"></div>
         <div class="li-main">
           <div class="li-top"><span>${escHtml(it.label)}</span><span style="color:var(--sub);font-size:12px">${escHtml(it.start)}~${escHtml(it.end)}</span></div>
           ${it.memo ? `<div class="li-sub">${escHtml(it.memo)}</div>` : ''}
@@ -896,12 +926,12 @@
       delBtn.style.display = 'inline-block';
     } else {
       document.getElementById('editModalTitle').textContent = '➕ 새 시간 구간 추가';
-      document.getElementById('edStart').value = '12:00';
+      document.getElementById('edStart').value = '11:00';
       document.getElementById('edEnd24').checked = false;
       document.getElementById('edEnd').disabled = false;
       document.getElementById('edEnd').value = '12:30';
       document.getElementById('edLabel').value = '보충 쪽잠';
-      document.getElementById('edCat').value = '수면';
+      document.getElementById('edCat').value = '쪽잠';
       document.getElementById('edMemo').value = '';
       delBtn.style.display = 'none';
     }
