@@ -51,7 +51,7 @@
       background: linear-gradient(135deg, #5c3a08 0%, #3d2606 100%);
       color: #fff3bf;
     }
-    .sleep-cta .sub { font-size: 11px; font-weight: 700; opacity: 0.85; white-space: nowrap; }
+    .sleep-cta .sub { font-size: 11px; font-weight: 700; opacity: 0.88; white-space: nowrap; }
     .sleep-cancel-btn {
       background: var(--card2); border: 1px solid var(--line); color: var(--sub);
       border-radius: 12px; padding: 0 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
@@ -522,7 +522,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbyqSH2HmJ3VpAWTJmr9pvt4siZCg3XeELfzIMYAk-UBxJnW9q7OW1aWgI9LuSYzYTua/exec';
-  const CACHE_KEY = 'shiftClockCache_v6';
+  const CACHE_KEY = 'shiftClockCache_v7';
 
   const CAT_COLOR = {
     '수면': '#7950f2',
@@ -641,6 +641,7 @@
     document.getElementById('dirtyBar').style.display = flag ? 'flex' : 'none';
   }
 
+  // ===== 무적 다중 분할수면 원터치 트래커 =====
   function sleepStorageKey(target) {
     return 'activeSleepSession_' + (target || curTarget);
   }
@@ -652,6 +653,47 @@
       const obj = JSON.parse(raw);
       return (obj && obj.startTs) ? obj : null;
     } catch (e) { return null; }
+  }
+
+  function isRealSleepItem(it) {
+    return it && (it.category === '수면' || it.category === '쪽잠') && /실제 기록/.test(String(it.memo || ''));
+  }
+
+  function parseRealSleepMeta(it) {
+    const memo = String(it.memo || '');
+    const ps = toMin(it.start);
+    const pe = toMin(it.end);
+    const m = memo.match(/전날\s*(\d{2}:\d{2})~(\d{2}:\d{2})\s*\(총\s*(?:(\d+)시간)?\s*(?:(\d+)분)?\)/);
+    if (m) {
+      const hh = Number(m[3] || 0);
+      const mm = Number(m[4] || 0);
+      const tot = hh * 60 + mm;
+      return {
+        paintStart: ps, paintEnd: pe,
+        origStart: m[1], origEnd: m[2],
+        totalDurMin: tot > 0 ? tot : Math.max(1, pe - ps),
+        crossed: true
+      };
+    }
+    return {
+      paintStart: ps, paintEnd: pe,
+      origStart: it.start, origEnd: it.end,
+      totalDurMin: Math.max(1, pe - ps),
+      crossed: false
+    };
+  }
+
+  function calcTotalSleepMin(items) {
+    let total = 0;
+    (items || []).forEach(it => {
+      if (isRealSleepItem(it)) {
+        total += parseRealSleepMeta(it).totalDurMin;
+      } else {
+        const counted = it.category === '수면' || (it.category === '쪽잠' && !/선택/.test(String(it.label || '')));
+        if (counted) total += Math.max(0, toMin(it.end) - toMin(it.start));
+      }
+    });
+    return total;
   }
 
   function updateSleepCtaUI() {
@@ -691,7 +733,7 @@
       const payload = { startTs: now.getTime(), startDate: formatYMD(now), startStr: nowStr };
       localStorage.setItem(sleepStorageKey(curTarget), JSON.stringify(payload));
       updateSleepCtaUI();
-      showToast(`${nowStr} 취침 시작! 눈 뜰 때 기상 완료 눌러줘 🌙`);
+      showToast(`${nowStr} 취침 시작! 깰 때 기상 완료 눌러줘 🌙`);
       return;
     }
     finishActiveSleep(sess);
@@ -708,11 +750,11 @@
     const startD = new Date(sess.startTs);
     const startDate = formatYMD(startD);
     const endDate = formatYMD(now);
+    const crossed = startDate !== endDate;
     const startMin = startD.getHours() * 60 + startD.getMinutes();
     const endMin = now.getHours() * 60 + now.getMinutes();
     const startStr = minToStr(startMin);
     const endStr = minToStr(endMin);
-    const durHr = Number((durMin / 60).toFixed(2));
 
     weekStartOffset = 0;
     viewDateOffset = 0;
@@ -721,36 +763,60 @@
     renderWeekStrip();
     renderAuto();
 
-    const paintStart = (startDate !== endDate) ? 0 : startMin;
-    const paintEnd = Math.max(paintStart + 1, endMin === 0 ? 1440 : endMin);
+    const paintStart = crossed ? 0 : startMin;
+    const paintEnd = Math.min(1440, Math.max(paintStart + 1, endMin === 0 ? 1440 : endMin));
 
-    const hasRecordedMain = curItems.some(it => it.category === '수면' && /실제 기록|연속 통잠/.test(String(it.memo || it.label || '')));
-    const isNap = (durMin <= 150) || (hasRecordedMain && durMin <= 240);
+    // 1) 오늘 이미 실제 기록된 수면들만 추출 (계획용 가짜 잠은 싹 제외)
+    const realSleeps = curItems.filter(isRealSleepItem).map(parseRealSleepMeta);
 
-    const slots = new Array(1440).fill(null).map(() => ({
-      label: '자유·휴식', category: '자유', memo: ''
-    }));
-    curItems.forEach(it => {
-      const a = toMin(it.start), b = toMin(it.end);
-      const replacePlanned = !isNap && it.category === '수면';
-      for (let m = a; m < b; m++) {
-        slots[m] = replacePlanned
-          ? { label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간' }
-          : { label: it.label, category: it.category, memo: it.memo || '' };
+    // 2) 새 수면 추가 후 시간순 정렬
+    const filtered = realSleeps.filter(s => !(s.paintStart === paintStart && s.paintEnd === paintEnd));
+    filtered.push({
+      paintStart, paintEnd,
+      origStart: startStr, origEnd: endStr,
+      totalDurMin: durMin, crossed
+    });
+    filtered.sort((a, b) => a.paintStart - b.paintStart);
+
+    // 3) 전체 실제 수면 자동 재분류: 제일 긴 1개(3시간 이상) = 보라 통잠, 나머지 전부 = 핑크 쪽잠
+    let mainIdx = -1;
+    let maxDur = 0;
+    filtered.forEach((s, i) => {
+      if (s.totalDurMin >= 180 && s.totalDurMin > maxDur) {
+        maxDur = s.totalDurMin;
+        mainIdx = i;
       }
     });
 
-    const sleepLabel = isNap
-      ? `쪽잠 ${formatMinDiff(durMin)}`
-      : `통잠 ${formatMinDiff(durMin)}`;
-    const sleepCat = isNap ? '쪽잠' : '수면';
-    const sleepMemo = (startDate !== endDate)
-      ? `실제 기록 · 전날 ${startStr}~오늘 ${endStr} (총 ${formatMinDiff(durMin)})`
-      : `실제 기록 · ${startStr}~${endStr} (${formatMinDiff(durMin)})`;
+    // 4) 근무·준비·자유는 유지하고, 계획잠·이전수면 자리는 비운 뒤 재분류된 실제 수면으로 칠함
+    const slots = new Array(1440).fill(null).map(() => ({
+      label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간'
+    }));
+    curItems.forEach(it => {
+      const a = toMin(it.start), b = toMin(it.end);
+      if (it.category === '수면' || it.category === '쪽잠') {
+        for (let m = a; m < b; m++) {
+          slots[m] = { label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간' };
+        }
+      } else {
+        for (let m = a; m < b; m++) {
+          slots[m] = { label: it.label, category: it.category, memo: it.memo || '' };
+        }
+      }
+    });
 
-    for (let m = paintStart; m < Math.min(1440, paintEnd); m++) {
-      slots[m] = { label: sleepLabel, category: sleepCat, memo: sleepMemo };
-    }
+    // 5) 모든 실제 수면 반영 (절대 덮어쓰지 않음)
+    filtered.forEach((s, i) => {
+      const isMain = (i === mainIdx);
+      const cat = isMain ? '수면' : '쪽잠';
+      const label = isMain ? `통잠 ${formatMinDiff(s.totalDurMin)}` : `쪽잠 ${formatMinDiff(s.totalDurMin)}`;
+      const memo = s.crossed
+        ? `실제 기록 · 전날 ${s.origStart}~${s.origEnd} (총 ${formatMinDiff(s.totalDurMin)})`
+        : `실제 기록 · ${s.origStart}~${s.origEnd} (${formatMinDiff(s.totalDurMin)})`;
+      for (let m = s.paintStart; m < s.paintEnd; m++) {
+        slots[m] = { label, category: cat, memo };
+      }
+    });
 
     localStorage.removeItem(sleepStorageKey(curTarget));
     updateSleepCtaUI();
@@ -760,41 +826,42 @@
     curSourceType = 'SAVED';
     hasConflict = false;
     selectedIdx = -1;
+
+    if (!sheetData.schedules) sheetData.schedules = {};
+    sheetData.schedules[curTarget] = curItems.slice();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(sheetData)); } catch (e) {}
+
     renderAll();
 
-    const totalSleepMin = curItems.reduce((acc, it) => {
-      const counted = it.category === '수면' || (it.category === '쪽잠' && !/선택/.test(String(it.label || '')));
-      return counted ? acc + Math.max(0, toMin(it.end) - toMin(it.start)) : acc;
-    }, 0);
+    // 6) 수면로그 자동 계산 (전체 분할수면 합산 + 깔끔한 요약 메모)
+    const totalSleepMin = filtered.reduce((acc, s) => acc + s.totalDurMin, 0);
     const totalSleepHr = Number((totalSleepMin / 60).toFixed(2));
+    const refSleep = mainIdx >= 0 ? filtered[mainIdx] : filtered[0];
     const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
+    const segTexts = filtered.map(s => `${s.crossed ? '전날 ' : ''}${s.origStart}~${s.origEnd}(${formatMinDiff(s.totalDurMin)})`);
+    const summaryMemo = filtered.length === 1
+      ? `실제수면: ${segTexts[0]}`
+      : `분할수면 ${filtered.length}회: ${segTexts.join(' + ')}`;
 
-    document.getElementById('logDate').value = endDate;
-    document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
-
-    if (isNap) {
-      const mainIt = curItems.find(it => it.category === '수면');
-      document.getElementById('logBed').value = mainIt ? mainIt.start : startStr;
-      document.getElementById('logWake').value = mainIt ? mainIt.end : endStr;
-      document.getElementById('logHours').value = totalSleepHr > 0 ? totalSleepHr : durHr;
-      const curMemoVal = (document.getElementById('logMemo').value || '').trim();
-      const napNote = `쪽잠 ${startStr}~${endStr}(${formatMinDiff(durMin)})`;
-      document.getElementById('logMemo').value = curMemoVal ? `${curMemoVal} / ${napNote}` : napNote;
-    } else {
-      document.getElementById('logBed').value = startStr;
-      document.getElementById('logWake').value = endStr;
-      document.getElementById('logHours').value = durHr;
-    }
-
-    const logBody = document.getElementById('logAccBody');
-    if (!logBody.classList.contains('open')) {
-      logBody.classList.add('open');
-      document.getElementById('logAccArrow').textContent = '▴';
-    }
+    const applyLogFields = () => {
+      document.getElementById('logDate').value = endDate;
+      document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
+      document.getElementById('logBed').value = refSleep.origStart;
+      document.getElementById('logWake').value = refSleep.origEnd;
+      document.getElementById('logHours').value = totalSleepHr;
+      document.getElementById('logMemo').value = summaryMemo;
+      const logBody = document.getElementById('logAccBody');
+      if (!logBody.classList.contains('open')) {
+        logBody.classList.add('open');
+        document.getElementById('logAccArrow').textContent = '▴';
+      }
+    };
+    applyLogFields();
 
     const savedOk = await saveCurrentToSheet();
+    applyLogFields();
     if (savedOk) {
-      showToast(`☀️ ${formatMinDiff(durMin)} 반영 완료! 아래에서 컨디션만 골라 저장해`);
+      showToast(`☀️ 누적 ${formatMinDiff(totalSleepMin)} (${filtered.length}회) 시트 반영 완료!`);
     } else {
       setDirty(true);
     }
@@ -1145,7 +1212,7 @@
       curItems = buildPresetItems(curAutoDetectedKey, p.bed, p.dur, p.napOn, p.napStart, p.napDur);
       document.getElementById('resetAutoBtn').style.display = 'none';
 
-      if (viewDateOffset === 0) {
+      if (viewDateOffset === 0 && !document.getElementById('logAccBody').classList.contains('open')) {
         const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
         document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
         document.getElementById('logBed').value = hrToClockStr(p.bed);
@@ -1371,11 +1438,7 @@
   }
 
   function renderAll() {
-    let sleepMin = 0;
-    curItems.forEach(it => {
-      const isCountedSleep = it.category === '수면' || (it.category === '쪽잠' && !/선택/.test(String(it.label || '')));
-      if (isCountedSleep) sleepMin += Math.max(0, toMin(it.end) - toMin(it.start));
-    });
+    const sleepMin = calcTotalSleepMin(curItems);
     const sleepHr = sleepMin / 60;
 
     let srcBadge = '';
@@ -1825,13 +1888,8 @@
         if (curMode === 'AUTO') renderAuto();
       }
     } else if (viewDateOffset === 0 && curItems.length) {
-      let sleepMin = 0;
-      curItems.forEach(it => {
-        const isCountedSleep = it.category === '수면' || (it.category === '쪽잠' && !/선택/.test(String(it.label || '')));
-        if (isCountedSleep) sleepMin += Math.max(0, toMin(it.end) - toMin(it.start));
-      });
       renderLiveBanner();
-      drawClock(sleepMin / 60);
+      drawClock(calcTotalSleepMin(curItems) / 60);
     }
   }, 30000);
 
