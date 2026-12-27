@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>3교대 24시간 시계표</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231a1e26'/><text x='50' y='68' font-size='60' text-anchor='middle'>🕒</text></svg>" />
+  <style>
+    :root {
+      --bg: #111318; --card: #1a1e26; --card2: #222834; --line: #2d3545;
+      --txt: #f3f5f8; --sub: #9aa4b5; --accent: #5b8cff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0; padding: 12px 12px 36px; background: var(--bg); color: var(--txt);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 13px; max-width: 440px; margin-left: auto; margin-right: auto;
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .refresh-btn {
+      background: var(--card2); border: 1px solid var(--line); color: var(--txt);
+      border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .seg { display: flex; gap: 5px; background: var(--card); padding: 4px; border-radius: 11px; margin-bottom: 8px; }
+    .seg button {
+      flex: 1; border: none; background: transparent; color: var(--sub);
+      padding: 8px 6px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .seg button.active { background: var(--accent); color: #fff; }
+    .mode-row { display: flex; gap: 5px; margin-bottom: 10px; }
+    .mode-btn {
+      flex: 1; border: 1px solid var(--line); background: var(--card);
+      color: var(--sub); border-radius: 9px; padding: 7px 3px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .mode-btn.active { background: #2c3548; border-color: var(--accent); color: #fff; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+    .date-badge { font-size: 12px; font-weight: 700; color: var(--sub); }
+    .pill {
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: #1d3b2f; color: #63e6be;
+    }
+    .pill.warn { background: #3f1d24; color: #ff8787; }
+    .pill.mid { background: #3b2f16; color: #ffd43b; }
+    .clock-wrap { position: relative; width: 100%; max-width: 310px; margin: 0 auto; }
+    svg { width: 100%; height: auto; display: block; }
+    .slice { cursor: pointer; transition: opacity 0.15s; }
+    .slice:hover { opacity: 0.88; }
+    .detail-box {
+      margin-top: 8px; background: var(--card2); border-radius: 10px; padding: 9px 11px;
+      border-left: 4px solid var(--accent); font-size: 12px; line-height: 1.4;
+    }
+    .detail-time { font-weight: 800; font-size: 12.5px; margin-bottom: 2px; }
+    .detail-memo { color: var(--sub); font-size: 11.5px; }
+    .slider-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .sl-row { margin-bottom: 8px; }
+    .sl-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-primary {
+      flex: 1; background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 10px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .list-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 8px 4px;
+      border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+    .li-main { flex: 1; }
+    .li-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    .li-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+    .field label { display: block; font-size: 11px; color: var(--sub); margin-bottom: 3px; font-weight: 700; }
+    .field input, .field select {
+      width: 100%; background: var(--card2); color: var(--txt); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 8px; font-size: 12px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #2b8a3e; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; display: none; z-index: 99;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45); white-space: nowrap;
+    }
+    .sec-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .log-row { font-size: 11.5px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--sub); line-height: 1.4; }
+    .log-row b { color: var(--txt); }
+    .log-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="title">🕒 3교대 24시간 시계표</div>
+    <button class="refresh-btn" onclick="loadFromSheet()">🔄 시트 동기화</button>
+  </div>
+
+  <div class="seg">
+    <button id="btn-me" class="active" onclick="setTarget('나')">👨 나</button>
+    <button id="btn-wife" onclick="setTarget('와이프')">👩 와이프</button>
+  </div>
+
+  <div class="mode-row">
+    <button class="mode-btn active" id="m-SHEET" onclick="setMode('SHEET')">📌 시트</button>
+    <button class="mode-btn" id="m-D" onclick="setMode('D')">D 데이</button>
+    <button class="mode-btn" id="m-E" onclick="setMode('E')">E 이브닝</button>
+    <button class="mode-btn" id="m-N" onclick="setMode('N')">N 나이트</button>
+    <button class="mode-btn" id="m-OFF" onclick="setMode('OFF')">OFF</button>
+  </div>
+
+  <div class="card">
+    <div class="status-row">
+      <div class="date-badge" id="headerInfo">불러오는 중...</div>
+      <div class="pill" id="condBadge">-</div>
+    </div>
+
+    <div class="clock-wrap">
+      <svg id="clockSvg" viewBox="0 0 360 360"></svg>
+    </div>
+
+    <div class="detail-box" id="detailBox">
+      <div class="detail-time">시계 구간을 터치해 봐</div>
+      <div class="detail-memo">시간대별 핵심 체크·메모가 여기 떠.</div>
+    </div>
+
+    <div class="slider-box" id="sliderBox" style="display:none;">
+      <div class="sl-row">
+        <div class="sl-head"><span>🌙 취침 시각 (15분)</span><span id="bedVal">02:00 → 기상 10:00</span></div>
+        <input type="range" id="bedSlider" min="0" max="95" step="1" oninput="onSliderChange()">
+      </div>
+      <div class="sl-row">
+        <div class="sl-head"><span>😴 목표 수면 (15분)</span><span id="durVal">8시간</span></div>
+        <input type="range" id="durSlider" min="5.5" max="10.5" step="0.25" value="8" oninput="onSliderChange()">
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="saveCurrentToSheet()">💾 이 시계표를 시트에 반영</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span>📋 시간표 상세</span><span style="font-size:11.5px;color:var(--sub)" id="sleepSummary"></span></div>
+    <div id="scheduleList"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span>📝 오늘 수면로그 기록</span></div>
+    <div class="form-grid">
+      <div class="field"><label>날짜</label><input type="date" id="logDate"></div>
+      <div class="field">
+        <label>근무</label>
+        <select id="logShift"><option>D</option><option selected>E</option><option>N</option><option>OFF</option></select>
+      </div>
+      <div class="field"><label>취침</label><input type="time" id="logBed" value="02:00"></div>
+      <div class="field"><label>기상</label><input type="time" id="logWake" value="10:00"></div>
+      <div class="field"><label>총 수면(시간)</label><input type="number" step="0.25" id="logHours" value="8"></div>
+      <div class="field">
+        <label>컨디션</label>
+        <select id="logCond">
+          <option>개운함</option>
+          <option>무난함</option>
+          <option>초반멍함→후반굿</option>
+          <option>계속피곤</option>
+        </select>
+      </div>
+      <div class="field full"><label>메모 (쉐이크·커피·야식 등)</label><input type="text" id="logMemo" placeholder="예: 18시 쉐이크 효과 좋음"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="submitLog()">✅ 수면로그 시트에 저장</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title"><span>📊 최근 수면로그</span></div>
+    <div id="recentLogs"><div class="log-row">불러오는 중...</div></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyqSH2HmJ3VpAWTJmr9pvt4siZCg3XeELfzIMYAk-UBxJnW9q7OW1aWgI9LuSYzYTua/exec';
+
+  const CAT_COLOR = {
+    '수면': '#3b5bdb', '근무': '#0ca678', '준비식사': '#f08c00',
+    '자유': '#845ef7', '핵심체크': '#20c997'
+  };
+  const PRESET_DEF = {
+    'D':   { bed: 22.0, dur: 7.5, minB: 19.5, maxB: 25.0 },
+    'E':   { bed: 26.0, dur: 8.0, minB: 22.5, maxB: 28.5 },
+    'N':   { bed: 8.5,  dur: 7.0, minB: 7.0,  maxB: 12.0 },
+    'OFF': { bed: 23.5, dur: 8.5, minB: 21.0, maxB: 27.0 }
+  };
+
+  let sheetData = { schedules: { '나': [], '와이프': [] }, recentLogs: [] };
+  let curTarget = '나';
+  let curMode = 'SHEET';
+  let curItems = [];
+  let curDateStr = getTodayStr();
+  let curShift = 'E';
+  let hasConflict = false;
+
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = ('0' + (d.getMonth() + 1)).slice(-2);
+    const day = ('0' + d.getDate()).slice(-2);
+    return `${y}-${m}-${day}`;
+  }
+
+  function toMin(t) {
+    const p = String(t || '00:00').split(':').map(Number);
+    return (p[0] || 0) * 60 + (p[1] || 0);
+  }
+  function minToStr(m) {
+    const hh = Math.floor(m / 60);
+    const mm = m % 60;
+    return ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2);
+  }
+  function hrToClockStr(h) {
+    const norm = ((h % 24) + 24) % 24;
+    return minToStr(Math.round(norm * 60));
+  }
+  function formatDur(h) {
+    const totalMin = Math.round(h * 60);
+    const hh = Math.floor(totalMin / 60);
+    const mm = totalMin % 60;
+    return mm ? `${hh}시간 ${mm}분` : `${hh}시간`;
+  }
+
+  function showToast(msg, isErr) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.background = isErr ? '#c92a2a' : '#2b8a3e';
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 2300);
+  }
+
+  async function loadFromSheet() {
+    showToast('시트 불러오는 중...');
+    try {
+      const res = await fetch(API_URL + '?api=1&t=' + Date.now());
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      sheetData = await res.json();
+      renderLogs();
+      setMode('SHEET');
+      showToast('시트 동기화 완료 👍');
+    } catch (err) {
+      showToast('불러오기 실패: ' + err.message, true);
+    }
+  }
+
+  function setTarget(t) {
+    curTarget = t;
+    document.getElementById('btn-me').classList.toggle('active', t === '나');
+    document.getElementById('btn-wife').classList.toggle('active', t === '와이프');
+    if (curMode === 'SHEET') renderFromSheet();
+    else onSliderChange();
+  }
+
+  function setMode(m) {
+    curMode = m;
+    ['SHEET','D','E','N','OFF'].forEach(k => {
+      document.getElementById('m-' + k).classList.toggle('active', k === m);
+    });
+    const slBox = document.getElementById('sliderBox');
+    if (m === 'SHEET') {
+      slBox.style.display = 'none';
+      renderFromSheet();
+    } else {
+      slBox.style.display = 'block';
+      const p = PRESET_DEF[m];
+      const bs = document.getElementById('bedSlider');
+      bs.min = p.minB * 4;
+      bs.max = p.maxB * 4;
+      bs.value = p.bed * 4;
+      document.getElementById('durSlider').value = p.dur;
+      curShift = m;
+      onSliderChange();
+    }
+  }
+
+  function renderFromSheet() {
+    const list = (sheetData.schedules && sheetData.schedules[curTarget]) || [];
+    hasConflict = false;
+    if (list.length === 0) {
+      curItems = buildPresetItems('E', 26, 8);
+      curDateStr = getTodayStr();
+      curShift = 'E';
+    } else {
+      curItems = list.slice().sort((a,b) => toMin(a.start) - toMin(b.start));
+      curDateStr = curItems[0].date || getTodayStr();
+      curShift = curItems[0].shift || 'E';
+    }
+    renderAll();
+  }
+
+  function buildPresetItems(shift, bedHr, durHr) {
+    const slots = new Array(288).fill(null).map(() => ({
+      label: '자유시간', category: '자유', memo: '여유 시간 (자정 이후 야식 금지)'
+    }));
+    const paint = (sMin, eMin, obj) => {
+      const a = Math.max(0, Math.round(sMin / 5));
+      const b = Math.min(288, Math.round(eMin / 5));
+      for (let i = a; i < b; i++) slots[i] = { ...obj };
+    };
+
+    const workMask = new Array(288).fill(false);
+    const markWork = (sMin, eMin, label, cat, memo) => {
+      const a = Math.round(sMin / 5), b = Math.round(eMin / 5);
+      for (let i = a; i < b; i++) {
+        workMask[i] = true;
+        slots[i] = { label, category: cat, memo };
+      }
+    };
+
+    if (shift === 'D') {
+      paint(330, 420, { label: '기상·출근준비', category: '준비식사', memo: '가볍게 물 한 잔 후 출근' });
+      markWork(420, 930, '데이 근무', '근무', '14시 전 커피 마감');
+      paint(930, 960, { label: '차에서 30분 쪽잠', category: '핵심체크', memo: '퇴근 직후 알람 25~30분 컷!' });
+      paint(960, 1170, { label: '귀가·저녁·소화', category: '준비식사', memo: '취침 3시간 전 식사 마무리' });
+    } else if (shift === 'E') {
+      paint(600, 770, { label: '기상·아점·소화', category: '준비식사', memo: '출근 전 미리 소화시켜 두기' });
+      paint(770, 840, { label: '샤워·출근', category: '준비식사', memo: '12:50 샤워 시작, 13:30 출발' });
+      markWork(840, 1080, '이브닝 전반', '근무', '초반 시동용 커피 OK');
+      markWork(1080, 1140, '쉐이크·커피마감', '핵심체크', '18시 락토프리 쉐이크, 19시 전 커피 마감');
+      markWork(1140, 1410, '이브닝 후반', '근무', '막판 체력 방어 구간');
+      paint(1410, 1440, { label: '귀가·샤워', category: '자유', memo: '가벼운 식사·조명 줄이기' });
+    } else if (shift === 'N') {
+      markWork(0, 180, '나이트 전반', '근무', '02~03시 전 카페인 마감');
+      markWork(180, 420, '나이트 후반', '근무', '인계 후 빛 차단하며 퇴근');
+      paint(420, 510, { label: '퇴근·샤워', category: '준비식사', memo: '가벼운 식사 후 바로 암막 취침' });
+      paint(930, 1140, { label: '기상·식사·휴식', category: '준비식사', memo: '오후 여유·소화' });
+      paint(1140, 1230, { label: '출근 전 선택쪽잠', category: '핵심체크', memo: '피곤할 때만 30~90분 보충' });
+      paint(1230, 1320, { label: '저녁·출근준비', category: '준비식사', memo: '식사 후 나이트 출근' });
+      markWork(1320, 1440, '나이트 시작', '근무', '초반 커피 OK');
+    } else {
+      paint(480, 570, { label: '기상·공복운동', category: '핵심체크', memo: '아침 햇빛 + 평소 강도 60~70%' });
+      paint(570, 810, { label: '아점·오전휴식', category: '준비식사', memo: '여유로운 휴식' });
+      paint(810, 840, { label: '선택 쪽잠', category: '핵심체크', memo: '졸릴 때만 15시 전 30분 컷' });
+      paint(1110, 1200, { label: '저녁 식사', category: '준비식사', memo: '취침 3시간 전 마무리' });
+    }
+
+    hasConflict = false;
+    const sleepStart = Math.round((((bedHr % 24) + 24) % 24) * 12);
+    const sleepSlots = Math.round(durHr * 12);
+    const sleepObj = {
+      label: `통잠 ${formatDur(durHr)}`,
+      category: '수면',
+      memo: '나비엔 매트 35도 · 7~9시간 통잠 권장'
+    };
+    for (let k = 0; k < sleepSlots; k++) {
+      const idx = (sleepStart + k) % 288;
+      if (workMask[idx]) hasConflict = true;
+      else slots[idx] = { ...sleepObj };
+    }
+
+    const merged = [];
+    for (let i = 0; i < 288; i++) {
+      const cur = slots[i];
+      if (merged.length && merged[merged.length - 1].label === cur.label && merged[merged.length - 1].category === cur.category) {
+        merged[merged.length - 1].endIdx = i + 1;
+      } else {
+        merged.push({ ...cur, startIdx: i, endIdx: i + 1 });
+      }
+    }
+    return merged.map(it => ({
+      target: curTarget,
+      date: curDateStr,
+      shift: shift,
+      start: minToStr(it.startIdx * 5),
+      end: minToStr(it.endIdx * 5),
+      label: it.label,
+      category: it.category,
+      memo: it.memo
+    }));
+  }
+
+  function onSliderChange() {
+    const bedHr = Number(document.getElementById('bedSlider').value) / 4;
+    const durHr = Number(document.getElementById('durSlider').value);
+    const bedStr = hrToClockStr(bedHr);
+    const wakeStr = hrToClockStr(bedHr + durHr);
+    document.getElementById('bedVal').textContent = `${bedStr} → 기상 ${wakeStr}`;
+    document.getElementById('durVal').textContent = formatDur(durHr);
+    curDateStr = getTodayStr();
+    curItems = buildPresetItems(curMode, bedHr, durHr);
+    document.getElementById('logShift').value = curMode;
+    document.getElementById('logBed').value = bedStr;
+    document.getElementById('logWake').value = wakeStr;
+    document.getElementById('logHours').value = Number(durHr.toFixed(2));
+    renderAll();
+  }
+
+  function renderAll() {
+    let sleepMin = 0;
+    curItems.forEach(it => {
+      if (it.category === '수면') sleepMin += Math.max(0, toMin(it.end) - toMin(it.start));
+    });
+    const sleepHr = sleepMin / 60;
+
+    document.getElementById('headerInfo').textContent = `${curDateStr} · ${curTarget} (${curShift})`;
+    document.getElementById('sleepSummary').textContent = `총 수면 ${formatDur(sleepHr)}`;
+
+    const badge = document.getElementById('condBadge');
+    badge.className = 'pill';
+    if (hasConflict) {
+      badge.textContent = '⚠️ 근무시간 겹침';
+      badge.classList.add('warn');
+    } else if (sleepHr >= 9.5) {
+      badge.textContent = '⚠️ 과수면 멍함 주의';
+      badge.classList.add('mid');
+    } else if (sleepHr < 6.5) {
+      badge.textContent = '⚠️ 수면 부족 주의';
+      badge.classList.add('warn');
+    } else {
+      badge.textContent = '👍 적정 통잠';
+    }
+
+    drawClock(sleepHr);
+    renderList();
+  }
+
+  function polar(cx, cy, r, deg) {
+    const rad = deg * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function drawClock(sleepHr) {
+    const svg = document.getElementById('clockSvg');
+    const cx = 180, cy = 180, rOut = 134, rIn = 74;
+    let html = `<circle cx="${cx}" cy="${cy}" r="${rOut}" fill="#1b202b"/>`;
+
+    curItems.forEach((it, idx) => {
+      const sM = toMin(it.start), eM = toMin(it.end);
+      if (eM <= sM) return;
+      const a1 = (sM / 1440) * 360 - 90;
+      const a2 = (eM / 1440) * 360 - 90;
+      const large = (eM - sM) > 720 ? 1 : 0;
+      const [x1, y1] = polar(cx, cy, rOut, a1);
+      const [x2, y2] = polar(cx, cy, rOut, a2);
+      const [x3, y3] = polar(cx, cy, rIn, a2);
+      const [x4, y4] = polar(cx, cy, rIn, a1);
+      const col = CAT_COLOR[it.category] || '#845ef7';
+      const d = `M ${x1} ${y1} A ${rOut} ${rOut} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 ${large} 0 ${x4} ${y4} Z`;
+      html += `<path class="slice" d="${d}" fill="${col}" stroke="#111318" stroke-width="1.8" onclick="selectSlice(${idx})"/>`;
+
+      if ((eM - sM) >= 60) {
+        const midA = ((sM + eM) / 2 / 1440) * 360 - 90;
+        const [lx, ly] = polar(cx, cy, (rOut + rIn) / 2, midA);
+        const maxLen = (eM - sM) >= 180 ? 11 : 7;
+        const shortLabel = it.label.length > maxLen ? it.label.slice(0, maxLen - 1) + '…' : it.label;
+        html += `<text x="${lx}" y="${ly}" fill="#fff" font-size="10.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" pointer-events="none">${shortLabel}</text>`;
+      }
+    });
+
+    for (let h = 0; h < 24; h += 2) {
+      const deg = (h / 24) * 360 - 90;
+      const [tx1, ty1] = polar(cx, cy, rOut + 2, deg);
+      const [tx2, ty2] = polar(cx, cy, rOut + 8, deg);
+      const [nx, ny] = polar(cx, cy, rOut + 20, deg);
+      html += `<line x1="${tx1}" y1="${ty1}" x2="${tx2}" y2="${ty2}" stroke="#6c7589" stroke-width="1.5"/>`;
+      html += `<text x="${nx}" y="${ny}" fill="#cbd2e0" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle">${h}</text>`;
+    }
+
+    const now = new Date();
+    const nowM = now.getHours() * 60 + now.getMinutes();
+    const nowDeg = (nowM / 1440) * 360 - 90;
+    const [nx1, ny1] = polar(cx, cy, rIn - 4, nowDeg);
+    const [nx2, ny2] = polar(cx, cy, rOut + 4, nowDeg);
+    html += `<line x1="${nx1}" y1="${ny1}" x2="${nx2}" y2="${ny2}" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>`;
+    html += `<circle cx="${nx2}" cy="${ny2}" r="4" fill="#ff6b6b"/>`;
+
+    const smTotal = Math.round(sleepHr * 60);
+    const sh = Math.floor(smTotal / 60), sm = smTotal % 60;
+    const centerSleep = sm ? `${sh}h ${sm}m` : `${sh}h`;
+
+    html += `<circle cx="${cx}" cy="${cy}" r="${rIn - 2}" fill="#14171f"/>`;
+    html += `<text x="${cx}" y="${cy - 16}" fill="#9aa4b5" font-size="12" font-weight="700" text-anchor="middle">${curTarget} · ${curShift}</text>`;
+    html += `<text x="${cx}" y="${cy + 7}" fill="#ffffff" font-size="20" font-weight="800" text-anchor="middle">${centerSleep}</text>`;
+    html += `<text x="${cx}" y="${cy + 27}" fill="#ff8787" font-size="11" font-weight="700" text-anchor="middle">지금 ${minToStr(nowM)}</text>`;
+
+    svg.innerHTML = html;
+  }
+
+  function selectSlice(idx) {
+    const it = curItems[idx];
+    if (!it) return;
+    const box = document.getElementById('detailBox');
+    box.style.borderLeftColor = CAT_COLOR[it.category] || '#5b8cff';
+    box.innerHTML = `
+      <div class="detail-time">${it.start} ~ ${it.end} · ${it.label}</div>
+      <div class="detail-memo">${it.memo || '메모 없음'}</div>
+    `;
+  }
+
+  function renderList() {
+    const wrap = document.getElementById('scheduleList');
+    wrap.innerHTML = curItems.map((it, idx) => `
+      <div class="list-item" onclick="selectSlice(${idx})">
+        <div class="dot" style="background:${CAT_COLOR[it.category] || '#845ef7'}"></div>
+        <div class="li-main">
+          <div class="li-top"><span>${it.label}</span><span style="color:var(--sub);font-size:12px">${it.start}~${it.end}</span></div>
+          ${it.memo ? `<div class="li-sub">${it.memo}</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+    if (curItems.length) selectSlice(0);
+  }
+
+  function renderLogs() {
+    const wrap = document.getElementById('recentLogs');
+    const logs = sheetData.recentLogs || [];
+    if (!logs.length) {
+      wrap.innerHTML = '<div class="log-row">아직 저장된 로그가 없어.</div>';
+      return;
+    }
+    wrap.innerHTML = logs.map(l => `
+      <div class="log-row">
+        <b>${l.date} (${l.target}·${l.shift})</b> ${l.bedtime}~${l.waketime} (${l.hours}h) · <b>${l.condition}</b>
+        ${l.memo ? `<div>${l.memo}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  async function saveCurrentToSheet() {
+    showToast('시트에 저장 중...');
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveSchedule',
+          target: curTarget,
+          dateStr: curDateStr,
+          shift: curShift,
+          items: curItems
+        })
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || '저장 오류');
+      showToast('현재스케줄 시트 반영 완료 👍');
+      await loadFromSheet();
+    } catch (err) {
+      showToast('저장 실패: ' + err.message, true);
+    }
+  }
+
+  async function submitLog() {
+    const entry = {
+      date: document.getElementById('logDate').value || getTodayStr(),
+      target: curTarget,
+      shift: document.getElementById('logShift').value,
+      bedtime: document.getElementById('logBed').value,
+      waketime: document.getElementById('logWake').value,
+      hours: document.getElementById('logHours').value,
+      condition: document.getElementById('logCond').value,
+      memo: document.getElementById('logMemo').value
+    };
+    showToast('수면로그 저장 중...');
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'addLog', entry: entry })
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || '저장 오류');
+      document.getElementById('logMemo').value = '';
+      showToast('수면로그 저장 완료 👍');
+      await loadFromSheet();
+    } catch (err) {
+      showToast('저장 실패: ' + err.message, true);
+    }
+  }
+
+  document.getElementById('logDate').value = getTodayStr();
+  loadFromSheet();
+</script>
+</body>
+</html>
