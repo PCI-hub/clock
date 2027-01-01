@@ -40,10 +40,10 @@
 
     .sleep-cta-wrap { display: flex; gap: 6px; margin-bottom: 8px; }
     .sleep-cta {
-      flex: 1; border: 1px solid #5f3dc4; border-radius: 12px; padding: 11px 12px;
+      flex: 1; border: 1px solid #5f3dc4; border-radius: 12px; padding: 10px 11px;
       background: linear-gradient(135deg, #3b2478 0%, #2b1b59 100%);
-      color: #f3f0ff; font-size: 13px; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      color: #f3f0ff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
       text-align: left;
     }
     .sleep-cta.sleeping {
@@ -51,12 +51,33 @@
       background: linear-gradient(135deg, #5c3a08 0%, #3d2606 100%);
       color: #fff3bf;
     }
-    .sleep-cta .sub { font-size: 11px; font-weight: 700; opacity: 0.88; white-space: nowrap; }
+    .sleep-cta .sub { font-size: 10.5px; font-weight: 700; opacity: 0.88; white-space: nowrap; }
     .sleep-cancel-btn {
       background: var(--card2); border: 1px solid var(--line); color: var(--sub);
-      border-radius: 12px; padding: 0 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-      display: none;
+      border-radius: 12px; padding: 0 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      display: none; white-space: nowrap;
     }
+    .meal-cta {
+      border: 1px solid #b45309; border-radius: 12px; padding: 0 12px;
+      background: linear-gradient(135deg, #5c3309 0%, #3d2207 100%);
+      color: #ffedd5; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    .meal-panel {
+      display: none; background: #241c14; border: 1px solid #92400e;
+      border-radius: 12px; padding: 9px 10px; margin-bottom: 8px;
+    }
+    .meal-panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; font-weight: 800; color: #fed7aa; margin-bottom: 7px;
+    }
+    .meal-btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .meal-opt {
+      background: #332415; border: 1px solid #b45309; color: #fff7ed;
+      border-radius: 9px; padding: 8px 4px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      text-align: center;
+    }
+    .meal-opt small { display: block; font-size: 10px; font-weight: 600; color: #fdba74; margin-top: 2px; }
 
     .live-banner {
       background: linear-gradient(135deg, #1d2638 0%, #1a2130 100%);
@@ -270,6 +291,19 @@
       <span class="sub" id="sleepCtaSub">누울 때 1번 클릭</span>
     </button>
     <button class="sleep-cancel-btn" id="sleepCancelBtn" onclick="cancelActiveSleep()">취소</button>
+    <button class="meal-cta" onclick="toggleMealPanel()">🍽️ 식사</button>
+  </div>
+
+  <div class="meal-panel" id="mealPanel">
+    <div class="meal-panel-head">
+      <span>🍽️ 방금 먹은 식사 1초 기록 (현재 시각 기준)</span>
+      <button class="mini-btn" style="padding:2px 7px;" onclick="toggleMealPanel()">✕</button>
+    </div>
+    <div class="meal-btn-row">
+      <button class="meal-opt" onclick="logQuickMeal(15, '병원밥 15분', '준비식사', '15분 컷')">🏥 병원밥<small>15분 컷</small></button>
+      <button class="meal-opt" onclick="logQuickMeal(30, '집밥 30분', '준비식사', '식사 완료')">🍚 집밥<small>30분</small></button>
+      <button class="meal-opt" onclick="logQuickMeal(10, '단백질 쉐이크', '핵심체크', '쉐이크 섭취')">🥤 쉐이크<small>10분</small></button>
+    </div>
   </div>
 
   <div class="live-banner" id="liveBanner">
@@ -429,7 +463,7 @@
 
   <div class="card" id="logCard">
     <div class="acc-head" onclick="toggleAcc('logAccBody','logAccArrow')">
-      <span>📝 오늘 수면로그 기록 (3초 컷)</span>
+      <span>📝 오늘 수면로그 · 컨디션 수정</span>
       <span id="logAccArrow" style="color:var(--sub);">▾</span>
     </div>
     <div class="acc-body" id="logAccBody">
@@ -461,10 +495,10 @@
             <option>계속피곤</option>
           </select>
         </div>
-        <div class="field full"><label>메모</label><input type="text" id="logMemo" placeholder="칩만 누르거나 간단히 입력"></div>
+        <div class="field full"><label>메모</label><input type="text" id="logMemo" placeholder="기상 시 자동 저장됨 · 컨디션만 바꿔 저장해도 OK"></div>
       </div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="submitLog()">✅ 수면로그 저장</button>
+        <button class="btn-primary" onclick="submitLog()">✅ 컨디션·메모 덮어쓰기 저장</button>
       </div>
     </div>
   </div>
@@ -522,7 +556,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbyqSH2HmJ3VpAWTJmr9pvt4siZCg3XeELfzIMYAk-UBxJnW9q7OW1aWgI9LuSYzYTua/exec';
-  const CACHE_KEY = 'shiftClockCache_v7';
+  const CACHE_KEY = 'shiftClockCache_v8';
 
   const CAT_COLOR = {
     '수면': '#7950f2',
@@ -553,6 +587,7 @@
   let lastKnownToday = getTodayStr(0);
   let isNightKeep = localStorage.getItem('nightKeep') === '1';
   let ignoreSavedSheetOnce = false;
+  let isActionBusy = false;
 
   let curItems = [];
   let curDateStr = getTodayStr(0);
@@ -641,7 +676,64 @@
     document.getElementById('dirtyBar').style.display = flag ? 'flex' : 'none';
   }
 
-  // ===== 무적 다중 분할수면 원터치 트래커 =====
+  function toggleMealPanel() {
+    const p = document.getElementById('mealPanel');
+    p.style.display = p.style.display === 'block' ? 'none' : 'block';
+  }
+
+  async function logQuickMeal(durMin, label, category, noteTag) {
+    if (isActionBusy) {
+      showToast('이전 저장 처리 중이야, 잠깐만!');
+      return;
+    }
+    isActionBusy = true;
+    try {
+      const now = new Date();
+      const todayStr = formatYMD(now);
+      const nowM = now.getHours() * 60 + now.getMinutes();
+      const endM = nowM === 0 ? durMin : nowM;
+      const startM = nowM === 0 ? 0 : Math.max(0, endM - durMin);
+      const startStr = minToStr(startM);
+      const endStr = minToStr(endM);
+
+      weekStartOffset = 0;
+      viewDateOffset = 0;
+      ignoreSavedSheetOnce = false;
+      curMode = 'AUTO';
+      renderWeekStrip();
+      renderAuto();
+
+      const slots = buildSlotsFromCurItems(-1);
+      const memo = `실제 기록 · ${startStr}~${endStr} (${noteTag})`;
+      for (let m = startM; m < Math.min(1440, endM); m++) {
+        slots[m] = { label, category, memo };
+      }
+
+      curItems = compressSlots(slots, curShift);
+      curDateStr = todayStr;
+      curSourceType = 'SAVED';
+      hasConflict = false;
+      selectedIdx = -1;
+
+      if (!sheetData.schedules) sheetData.schedules = {};
+      sheetData.schedules[curTarget] = curItems.slice();
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(sheetData)); } catch (e) {}
+
+      document.getElementById('mealPanel').style.display = 'none';
+      renderAll();
+
+      const savedOk = await saveCurrentToSheet(true);
+      if (savedOk) {
+        await loadFromSheet(true);
+        showToast(`🍽️ ${label} (${startStr}~${endStr}) 저장 완료 👍`);
+      } else {
+        setDirty(true);
+      }
+    } finally {
+      isActionBusy = false;
+    }
+  }
+
   function sleepStorageKey(target) {
     return 'activeSleepSession_' + (target || curTarget);
   }
@@ -708,13 +800,13 @@
       const startD = new Date(sess.startTs);
       const startStr = minToStr(startD.getHours() * 60 + startD.getMinutes());
       btn.classList.add('sleeping');
-      mainEl.textContent = `☀️ 기상 완료 (${startStr} 취침)`;
-      subEl.textContent = `${formatMinDiff(elapsedMin)}째 수면 중`;
+      mainEl.textContent = `☀️ 기상 완료 (${startStr})`;
+      subEl.textContent = `${formatMinDiff(elapsedMin)}째`;
       cancelBtn.style.display = 'inline-block';
     } else {
       btn.classList.remove('sleeping');
       mainEl.textContent = `😴 ${curTarget} 지금 취침`;
-      subEl.textContent = '누울 때 1번 클릭';
+      subEl.textContent = '누울 때 1번';
       cancelBtn.style.display = 'none';
     }
   }
@@ -726,6 +818,10 @@
   }
 
   function onSleepToggleClick() {
+    if (isActionBusy) {
+      showToast('저장 중이야, 잠깐만!');
+      return;
+    }
     const sess = getActiveSleep(curTarget);
     if (!sess) {
       const now = new Date();
@@ -743,127 +839,159 @@
     const now = new Date();
     const durMin = Math.round((now.getTime() - sess.startTs) / 60000);
     if (durMin < 1) {
-      showToast('1분 이상 지나야 기록돼 (취소는 오른쪽 버튼)', true);
+      showToast('1분 이상 지나야 기록돼 (취소는 옆 버튼)', true);
+      return;
+    }
+    if (durMin > 16 * 60) {
+      showToast('16시간 초과! 어제 기상 깜빡한 듯 · 취소 눌러 초기화해줘', true);
       return;
     }
 
-    const startD = new Date(sess.startTs);
-    const startDate = formatYMD(startD);
-    const endDate = formatYMD(now);
-    const crossed = startDate !== endDate;
-    const startMin = startD.getHours() * 60 + startD.getMinutes();
-    const endMin = now.getHours() * 60 + now.getMinutes();
-    const startStr = minToStr(startMin);
-    const endStr = minToStr(endMin);
+    isActionBusy = true;
+    try {
+      const startD = new Date(sess.startTs);
+      const startDate = formatYMD(startD);
+      const endDate = formatYMD(now);
+      const crossed = startDate !== endDate;
+      const startMin = startD.getHours() * 60 + startD.getMinutes();
+      const endMin = now.getHours() * 60 + now.getMinutes();
+      const startStr = minToStr(startMin);
+      const endStr = minToStr(endMin);
 
-    weekStartOffset = 0;
-    viewDateOffset = 0;
-    ignoreSavedSheetOnce = false;
-    curMode = 'AUTO';
-    renderWeekStrip();
-    renderAuto();
+      weekStartOffset = 0;
+      viewDateOffset = 0;
+      ignoreSavedSheetOnce = false;
+      curMode = 'AUTO';
+      renderWeekStrip();
+      renderAuto();
 
-    const paintStart = crossed ? 0 : startMin;
-    const paintEnd = Math.min(1440, Math.max(paintStart + 1, endMin === 0 ? 1440 : endMin));
+      const paintStart = crossed ? 0 : startMin;
+      const paintEnd = Math.min(1440, Math.max(paintStart + 1, endMin));
 
-    // 1) 오늘 이미 실제 기록된 수면들만 추출 (계획용 가짜 잠은 싹 제외)
-    const realSleeps = curItems.filter(isRealSleepItem).map(parseRealSleepMeta);
+      const realSleeps = curItems.filter(isRealSleepItem).map(parseRealSleepMeta);
+      const filtered = realSleeps.filter(s => !(s.paintStart === paintStart && s.paintEnd === paintEnd));
+      filtered.push({
+        paintStart, paintEnd,
+        origStart: startStr, origEnd: endStr,
+        totalDurMin: durMin, crossed
+      });
+      filtered.sort((a, b) => a.paintStart - b.paintStart);
 
-    // 2) 새 수면 추가 후 시간순 정렬
-    const filtered = realSleeps.filter(s => !(s.paintStart === paintStart && s.paintEnd === paintEnd));
-    filtered.push({
-      paintStart, paintEnd,
-      origStart: startStr, origEnd: endStr,
-      totalDurMin: durMin, crossed
-    });
-    filtered.sort((a, b) => a.paintStart - b.paintStart);
-
-    // 3) 전체 실제 수면 자동 재분류: 제일 긴 1개(3시간 이상) = 보라 통잠, 나머지 전부 = 핑크 쪽잠
-    let mainIdx = -1;
-    let maxDur = 0;
-    filtered.forEach((s, i) => {
-      if (s.totalDurMin >= 180 && s.totalDurMin > maxDur) {
-        maxDur = s.totalDurMin;
-        mainIdx = i;
-      }
-    });
-
-    // 4) 근무·준비·자유는 유지하고, 계획잠·이전수면 자리는 비운 뒤 재분류된 실제 수면으로 칠함
-    const slots = new Array(1440).fill(null).map(() => ({
-      label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간'
-    }));
-    curItems.forEach(it => {
-      const a = toMin(it.start), b = toMin(it.end);
-      if (it.category === '수면' || it.category === '쪽잠') {
-        for (let m = a; m < b; m++) {
-          slots[m] = { label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간' };
+      let mainIdx = -1;
+      let maxDur = 0;
+      filtered.forEach((s, i) => {
+        if (s.totalDurMin >= 180 && s.totalDurMin > maxDur) {
+          maxDur = s.totalDurMin;
+          mainIdx = i;
         }
+      });
+
+      const slots = new Array(1440).fill(null).map(() => ({
+        label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간'
+      }));
+      curItems.forEach(it => {
+        const a = toMin(it.start), b = toMin(it.end);
+        if (it.category === '수면' || it.category === '쪽잠') {
+          for (let m = a; m < b; m++) {
+            slots[m] = { label: '자유·휴식', category: '자유', memo: '기상 후 여유 시간' };
+          }
+        } else {
+          for (let m = a; m < b; m++) {
+            slots[m] = { label: it.label, category: it.category, memo: it.memo || '' };
+          }
+        }
+      });
+
+      filtered.forEach((s, i) => {
+        const isMain = (i === mainIdx);
+        const cat = isMain ? '수면' : '쪽잠';
+        const label = isMain ? `통잠 ${formatMinDiff(s.totalDurMin)}` : `쪽잠 ${formatMinDiff(s.totalDurMin)}`;
+        const memo = s.crossed
+          ? `실제 기록 · 전날 ${s.origStart}~${s.origEnd} (총 ${formatMinDiff(s.totalDurMin)})`
+          : `실제 기록 · ${s.origStart}~${s.origEnd} (${formatMinDiff(s.totalDurMin)})`;
+        for (let m = s.paintStart; m < s.paintEnd; m++) {
+          slots[m] = { label, category: cat, memo };
+        }
+      });
+
+      localStorage.removeItem(sleepStorageKey(curTarget));
+      updateSleepCtaUI();
+
+      curItems = compressSlots(slots, curShift);
+      curDateStr = endDate;
+      curSourceType = 'SAVED';
+      hasConflict = false;
+      selectedIdx = -1;
+
+      if (!sheetData.schedules) sheetData.schedules = {};
+      sheetData.schedules[curTarget] = curItems.slice();
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(sheetData)); } catch (e) {}
+
+      renderAll();
+
+      const totalSleepMin = filtered.reduce((acc, s) => acc + s.totalDurMin, 0);
+      const totalSleepHr = Number((totalSleepMin / 60).toFixed(2));
+      const refSleep = mainIdx >= 0 ? filtered[mainIdx] : filtered[0];
+      const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
+      const shiftForLog = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
+      const segTexts = filtered.map(s => `${s.crossed ? '전날 ' : ''}${s.origStart}~${s.origEnd}(${formatMinDiff(s.totalDurMin)})`);
+      const summaryMemo = filtered.length === 1
+        ? `실제수면: ${segTexts[0]}`
+        : `분할수면 ${filtered.length}회: ${segTexts.join(' + ')}`;
+
+      const applyLogFields = () => {
+        document.getElementById('logDate').value = endDate;
+        document.getElementById('logShift').value = shiftForLog;
+        document.getElementById('logBed').value = refSleep.origStart;
+        document.getElementById('logWake').value = refSleep.origEnd;
+        document.getElementById('logHours').value = totalSleepHr;
+        document.getElementById('logMemo').value = summaryMemo;
+      };
+      applyLogFields();
+
+      showToast('시계표 + 수면로그 자동 저장 중...');
+      const schedOk = await saveCurrentToSheet(true);
+      let logOk = false;
+      if (schedOk) {
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'addLog',
+              entry: {
+                date: endDate,
+                target: curTarget,
+                shift: shiftForLog,
+                bedtime: refSleep.origStart,
+                waketime: refSleep.origEnd,
+                hours: totalSleepHr,
+                condition: '자동기록',
+                memo: summaryMemo,
+                isAuto: true
+              }
+            })
+          });
+          const out = await res.json();
+          logOk = !!(out && out.ok);
+        } catch (e) {
+          logOk = false;
+        }
+      }
+
+      if (schedOk && logOk) {
+        await loadFromSheet(true);
+        applyLogFields();
+        showToast(`☀️ 누적 ${formatMinDiff(totalSleepMin)} (${filtered.length}회) 시트·로그 자동 저장 완료 👍`);
+      } else if (schedOk) {
+        await loadFromSheet(true);
+        applyLogFields();
+        showToast('시계표 저장됨! 수면로그만 아래서 한 번 눌러줘', true);
       } else {
-        for (let m = a; m < b; m++) {
-          slots[m] = { label: it.label, category: it.category, memo: it.memo || '' };
-        }
+        setDirty(true);
       }
-    });
-
-    // 5) 모든 실제 수면 반영 (절대 덮어쓰지 않음)
-    filtered.forEach((s, i) => {
-      const isMain = (i === mainIdx);
-      const cat = isMain ? '수면' : '쪽잠';
-      const label = isMain ? `통잠 ${formatMinDiff(s.totalDurMin)}` : `쪽잠 ${formatMinDiff(s.totalDurMin)}`;
-      const memo = s.crossed
-        ? `실제 기록 · 전날 ${s.origStart}~${s.origEnd} (총 ${formatMinDiff(s.totalDurMin)})`
-        : `실제 기록 · ${s.origStart}~${s.origEnd} (${formatMinDiff(s.totalDurMin)})`;
-      for (let m = s.paintStart; m < s.paintEnd; m++) {
-        slots[m] = { label, category: cat, memo };
-      }
-    });
-
-    localStorage.removeItem(sleepStorageKey(curTarget));
-    updateSleepCtaUI();
-
-    curItems = compressSlots(slots, curShift);
-    curDateStr = endDate;
-    curSourceType = 'SAVED';
-    hasConflict = false;
-    selectedIdx = -1;
-
-    if (!sheetData.schedules) sheetData.schedules = {};
-    sheetData.schedules[curTarget] = curItems.slice();
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(sheetData)); } catch (e) {}
-
-    renderAll();
-
-    // 6) 수면로그 자동 계산 (전체 분할수면 합산 + 깔끔한 요약 메모)
-    const totalSleepMin = filtered.reduce((acc, s) => acc + s.totalDurMin, 0);
-    const totalSleepHr = Number((totalSleepMin / 60).toFixed(2));
-    const refSleep = mainIdx >= 0 ? filtered[mainIdx] : filtered[0];
-    const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
-    const segTexts = filtered.map(s => `${s.crossed ? '전날 ' : ''}${s.origStart}~${s.origEnd}(${formatMinDiff(s.totalDurMin)})`);
-    const summaryMemo = filtered.length === 1
-      ? `실제수면: ${segTexts[0]}`
-      : `분할수면 ${filtered.length}회: ${segTexts.join(' + ')}`;
-
-    const applyLogFields = () => {
-      document.getElementById('logDate').value = endDate;
-      document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
-      document.getElementById('logBed').value = refSleep.origStart;
-      document.getElementById('logWake').value = refSleep.origEnd;
-      document.getElementById('logHours').value = totalSleepHr;
-      document.getElementById('logMemo').value = summaryMemo;
-      const logBody = document.getElementById('logAccBody');
-      if (!logBody.classList.contains('open')) {
-        logBody.classList.add('open');
-        document.getElementById('logAccArrow').textContent = '▴';
-      }
-    };
-    applyLogFields();
-
-    const savedOk = await saveCurrentToSheet();
-    applyLogFields();
-    if (savedOk) {
-      showToast(`☀️ 누적 ${formatMinDiff(totalSleepMin)} (${filtered.length}회) 시트 반영 완료!`);
-    } else {
-      setDirty(true);
+    } finally {
+      isActionBusy = false;
     }
   }
 
@@ -1211,9 +1339,21 @@
       curShift = p.shift;
       curItems = buildPresetItems(curAutoDetectedKey, p.bed, p.dur, p.napOn, p.napStart, p.napDur);
       document.getElementById('resetAutoBtn').style.display = 'none';
+    }
 
-      if (viewDateOffset === 0 && !document.getElementById('logAccBody').classList.contains('open')) {
+    if (viewDateOffset === 0 && !document.getElementById('logAccBody').classList.contains('open')) {
+      const existingTodayLog = (sheetData.allLogs || []).find(l => l.date === curDateStr && l.target === curTarget);
+      if (existingTodayLog) {
+        document.getElementById('logDate').value = existingTodayLog.date;
+        document.getElementById('logShift').value = ['D','E','N','OFF'].includes(existingTodayLog.shift) ? existingTodayLog.shift : 'E';
+        document.getElementById('logBed').value = existingTodayLog.bedtime || '02:00';
+        document.getElementById('logWake').value = existingTodayLog.waketime || '10:00';
+        document.getElementById('logHours').value = existingTodayLog.hours || '8';
+        document.getElementById('logMemo').value = existingTodayLog.memo || '';
+      } else {
+        const p = PRESET_DEF[curAutoDetectedKey] || PRESET_DEF['E'];
         const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
+        document.getElementById('logDate').value = curDateStr;
         document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
         document.getElementById('logBed').value = hrToClockStr(p.bed);
         document.getElementById('logWake').value = hrToClockStr(p.bed + p.dur);
@@ -1813,8 +1953,8 @@
     `).join('');
   }
 
-  async function saveCurrentToSheet() {
-    showToast('시트에 저장 중...');
+  async function saveCurrentToSheet(skipReload) {
+    if (!skipReload) showToast('시트에 저장 중...');
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -1832,8 +1972,10 @@
       ignoreSavedSheetOnce = false;
       setDirty(false);
       document.getElementById('tweakPanel').style.display = 'none';
-      showToast('시트 저장 완료 👍');
-      await loadFromSheet(true);
+      if (!skipReload) {
+        showToast('시트 저장 완료 👍');
+        await loadFromSheet(true);
+      }
       return true;
     } catch (err) {
       showToast('저장 실패: ' + err.message, true);
@@ -1854,7 +1996,8 @@
       waketime: document.getElementById('logWake').value,
       hours: document.getElementById('logHours').value,
       condition: document.getElementById('logCond').value,
-      memo: fullMemo
+      memo: fullMemo,
+      isAuto: false
     };
     showToast('수면로그 저장 중...');
     try {
@@ -1865,10 +2008,9 @@
       });
       const out = await res.json();
       if (!out.ok) throw new Error(out.error || '저장 오류');
-      document.getElementById('logMemo').value = '';
       selectedChips.clear();
       document.querySelectorAll('#quickChips .chip').forEach(c => c.classList.remove('on'));
-      showToast('수면로그 저장 완료 👍');
+      showToast(out.updated ? '오늘 수면로그 업데이트 완료 👍' : '수면로그 저장 완료 👍');
       await loadFromSheet(true);
     } catch (err) {
       showToast('저장 실패: ' + err.message, true);
