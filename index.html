@@ -175,11 +175,12 @@
     }
     .nap-result { margin-top: 7px; padding-top: 7px; border-top: 1px solid #4a2234; font-size: 12px; color: #fcc2d7; }
 
-    .mode-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
     .mode-btn {
       border: 1px solid var(--line); background: var(--card2);
-      color: var(--sub); border-radius: 8px; padding: 6px 2px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+      color: var(--sub); border-radius: 8px; padding: 7px 3px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
+    .mode-btn.span2 { grid-column: span 2; }
     .mode-btn.active { background: #2c3548; border-color: var(--accent); color: #fff; }
     .tweak-hint { font-size: 11px; color: var(--sub); text-align: center; padding: 4px 0 2px; }
 
@@ -359,7 +360,7 @@
 
     <div class="legend">
       <span class="lg-item"><span class="lg-dot" style="background:#7950f2"></span>통잠</span>
-      <span class="lg-item"><span class="lg-dot" style="background:#e64980"></span>쪽잠</span>
+      <span class="lg-item"><span class="lg-dot" style="background:#e64980"></span>2차·쪽잠</span>
       <span class="lg-item"><span class="lg-dot" style="background:#2b8a3e"></span>휴식</span>
       <span class="lg-item"><span class="lg-dot" style="background:#233b66"></span>근무</span>
       <span class="lg-item"><span class="lg-dot" style="background:#d97706"></span>준비·식사</span>
@@ -398,48 +399,49 @@
 
     <div class="panel-box" id="tweakPanel">
       <div class="mode-grid">
-        <button class="mode-btn" id="m-AUTO" onclick="setMode('AUTO')">🤖 자동</button>
+        <button class="mode-btn span2" id="m-AUTO" onclick="setMode('AUTO')">🤖 자동 (듀티표)</button>
         <button class="mode-btn" id="m-D" onclick="setMode('D')">D 데이</button>
         <button class="mode-btn" id="m-E" onclick="setMode('E')">E 이브</button>
-        <button class="mode-btn" id="m-N" onclick="setMode('N')">N 연속</button>
+        <button class="mode-btn" id="m-N1" onclick="setMode('N1')">N1 첫날</button>
+        <button class="mode-btn" id="m-N2" onclick="setMode('N2')">N2 둘째</button>
+        <button class="mode-btn" id="m-N3" onclick="setMode('N3')">N3 셋째</button>
         <button class="mode-btn" id="m-OFF" onclick="setMode('OFF')">OFF</button>
-        <button class="mode-btn" id="m-N1" onclick="setMode('N1')">N첫날</button>
         <button class="mode-btn" id="m-D2E" onclick="setMode('D2E')">D→E</button>
         <button class="mode-btn" id="m-D2N" onclick="setMode('D2N')">D→N</button>
         <button class="mode-btn" id="m-E2D" onclick="setMode('E2D')">E→D</button>
         <button class="mode-btn" id="m-N2O" onclick="setMode('N2O')">N→OFF</button>
       </div>
-      <div class="tweak-hint" id="tweakHint">위 근무 버튼(예: E 이브)을 누르면 취침·쪽잠 슬라이더가 열려.</div>
+      <div class="tweak-hint" id="tweakHint">위 근무 버튼(예: N1, N2, N3)을 누르면 취침·2차잠 슬라이더가 열려.</div>
 
       <div id="sliderControls" style="display:none;">
         <div class="sl-row">
-          <div class="sl-head"><span>🌙 1차 통잠 취침 (15분)</span><span id="bedVal">02:00 → 10:00</span></div>
+          <div class="sl-head"><span>🌙 1차 통잠 취침 (15분)</span><span id="bedVal">01:30 → 09:00</span></div>
           <input type="range" id="bedSlider" min="0" max="95" step="1" oninput="onSliderChange()">
         </div>
         <div class="sl-row">
-          <div class="sl-head"><span>😴 1차 통잠 길이 (15분)</span><span id="durVal">8시간</span></div>
-          <input type="range" id="durSlider" min="1.5" max="10.5" step="0.25" value="8" oninput="onSliderChange()">
+          <div class="sl-head"><span>😴 1차 통잠 길이 (15분)</span><span id="durVal">7시간 30분</span></div>
+          <input type="range" id="durSlider" min="1.5" max="10.5" step="0.25" value="7.5" oninput="onSliderChange()">
         </div>
 
         <label class="toggle-row">
-          <span>🩷 2차 보충잠 · 쪽잠 켜기</span>
+          <span>🩷 2차 분할잠 · 쪽잠 켜기</span>
           <input type="checkbox" id="napToggle" onchange="onNapToggle()">
         </label>
 
         <div id="napControls" style="display:none;">
           <div class="chip-row">
-            <button type="button" class="chip" onclick="setNapQuick(0.5)">30분 쪽잠</button>
-            <button type="button" class="chip" onclick="setNapQuick(1.5)">1시간 30분</button>
-            <button type="button" class="chip" onclick="setNapQuick(2.0)">2시간 보충</button>
-            <button type="button" class="chip" onclick="setNapQuick(3.0)">3시간 2차잠</button>
+            <button type="button" class="chip" onclick="setNapQuick(30)">30분 쪽잠</button>
+            <button type="button" class="chip" onclick="setNapQuick(90)">1시간 30분</button>
+            <button type="button" class="chip" onclick="setNapQuick(120)">2시간</button>
+            <button type="button" class="chip" onclick="setNapQuick(200)">3시간 20분</button>
           </div>
           <div class="sl-row">
-            <div class="sl-head"><span>💤 2차 잠 시작 (15분)</span><span id="napStartVal">11:30 → 12:00</span></div>
-            <input type="range" id="napStartSlider" min="0" max="95" step="1" value="46" oninput="onSliderChange()">
+            <div class="sl-head"><span>💤 2차 잠 시작 (15분)</span><span id="napStartVal">16:00 → 19:20</span></div>
+            <input type="range" id="napStartSlider" min="0" max="95" step="1" value="64" oninput="onSliderChange()">
           </div>
           <div class="sl-row">
-            <div class="sl-head"><span>⏱️ 2차 잠 길이 (15분)</span><span id="napDurVal">30분</span></div>
-            <input type="range" id="napDurSlider" min="0.25" max="5.0" step="0.25" value="0.5" oninput="onSliderChange()">
+            <div class="sl-head"><span>⏱️ 2차 잠 길이 (10분)</span><span id="napDurVal">3시간 20분</span></div>
+            <input type="range" id="napDurSlider" min="10" max="300" step="10" value="200" oninput="onSliderChange()">
           </div>
         </div>
 
@@ -471,8 +473,8 @@
         <button type="button" class="chip" onclick="toggleChip(this,'18시 쉐이크')">🥤 18시 쉐이크</button>
         <button type="button" class="chip" onclick="toggleChip(this,'커피마감 OK')">☕ 커피마감</button>
         <button type="button" class="chip" onclick="toggleChip(this,'야식방어')">🚫 야식방어</button>
-        <button type="button" class="chip" onclick="toggleChip(this,'쪽잠 보충')">🩷 쪽잠보충</button>
-        <button type="button" class="chip" onclick="toggleChip(this,'공복운동')">🏃 공복운동</button>
+        <button type="button" class="chip" onclick="toggleChip(this,'분할수면 OK')">🩷 분할수면</button>
+        <button type="button" class="chip" onclick="toggleChip(this,'출근전 식사')">🍚 출근전식사</button>
         <button type="button" class="chip" onclick="toggleChip(this,'매트 35도')">🔥 매트 35도</button>
         <button type="button" class="chip" onclick="toggleChip(this,'통잠 성공')">😴 통잠성공</button>
       </div>
@@ -535,7 +537,7 @@
           <label>카테고리</label>
           <select id="edCat">
             <option value="수면">통잠 (보라)</option>
-            <option value="쪽잠">쪽잠·2차잠 (핑크)</option>
+            <option value="쪽잠">2차·쪽잠 (핑크)</option>
             <option value="자유">휴식·자유 (초록)</option>
             <option value="근무">근무 (남색)</option>
             <option value="준비식사">준비·식사 (주황)</option>
@@ -556,7 +558,7 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbyqSH2HmJ3VpAWTJmr9pvt4siZCg3XeELfzIMYAk-UBxJnW9q7OW1aWgI9LuSYzYTua/exec';
-  const CACHE_KEY = 'shiftClockCache_v8';
+  const CACHE_KEY = 'shiftClockCache_v9';
 
   const CAT_COLOR = {
     '수면': '#7950f2',
@@ -567,16 +569,18 @@
     '핵심체크': '#0c8599'
   };
 
+  // napDur는 분(min) 단위: 200 = 3시간 20분 (16:00~19:20)
   const PRESET_DEF = {
-    'D':   { shift: 'D',     bed: 22.0, dur: 7.5, napOn: false, napStart: 16.0, napDur: 0.5 },
-    'E':   { shift: 'E',     bed: 2.0,  dur: 8.0, napOn: false, napStart: 11.5, napDur: 0.5 },
-    'N1':  { shift: 'N첫날', bed: 1.5,  dur: 7.0, napOn: true,  napStart: 16.0, napDur: 1.5 },
-    'N':   { shift: 'N연속', bed: 9.0,  dur: 7.0, napOn: false, napStart: 18.0, napDur: 1.0 },
-    'OFF': { shift: 'OFF',   bed: 23.5, dur: 8.5, napOn: false, napStart: 13.5, napDur: 0.5 },
-    'D2E': { shift: 'D→E',   bed: 0.0,  dur: 5.5, napOn: false, napStart: 16.0, napDur: 0.5 },
-    'D2N': { shift: 'D→N',   bed: 0.0,  dur: 5.5, napOn: true,  napStart: 16.0, napDur: 0.5 },
-    'E2D': { shift: 'E→D',   bed: 21.5, dur: 8.0, napOn: true,  napStart: 16.0, napDur: 0.5 },
-    'N2O': { shift: 'N→OFF', bed: 9.0,  dur: 4.0, napOn: true,  napStart: 23.0, napDur: 1.0 }
+    'D':   { shift: 'D',     bed: 22.0, dur: 7.5, napOn: false, napStart: 16.0, napDur: 30 },
+    'E':   { shift: 'E',     bed: 2.0,  dur: 8.0, napOn: false, napStart: 11.5, napDur: 30 },
+    'N1':  { shift: 'N1',    bed: 1.5,  dur: 7.5, napOn: true,  napStart: 16.0, napDur: 200 },
+    'N2':  { shift: 'N2',    bed: 9.0,  dur: 4.0, napOn: true,  napStart: 16.0, napDur: 200 },
+    'N3':  { shift: 'N3',    bed: 9.0,  dur: 4.0, napOn: true,  napStart: 16.0, napDur: 200 },
+    'OFF': { shift: 'OFF',   bed: 23.5, dur: 8.5, napOn: false, napStart: 13.5, napDur: 30 },
+    'D2E': { shift: 'D→E',   bed: 0.0,  dur: 5.5, napOn: false, napStart: 16.0, napDur: 30 },
+    'D2N': { shift: 'D→N',   bed: 0.0,  dur: 5.5, napOn: true,  napStart: 17.5, napDur: 90 },
+    'E2D': { shift: 'E→D',   bed: 21.5, dur: 8.0, napOn: true,  napStart: 16.0, napDur: 30 },
+    'N2O': { shift: 'N→OFF', bed: 9.0,  dur: 4.0, napOn: true,  napStart: 23.0, napDur: 60 }
   };
 
   let sheetData = { schedules: { '나': [], '와이프': [] }, recentLogs: [], allLogs: [], duties: {} };
@@ -652,6 +656,9 @@
     const mm = mins % 60;
     if (hh === 0) return `${mm}분`;
     return mm ? `${hh}시간 ${mm}분` : `${hh}시간`;
+  }
+  function isNightDuty(code) {
+    return /^N/i.test(String(code || '').trim());
   }
 
   function getItemColor(it) {
@@ -905,7 +912,7 @@
       filtered.forEach((s, i) => {
         const isMain = (i === mainIdx);
         const cat = isMain ? '수면' : '쪽잠';
-        const label = isMain ? `통잠 ${formatMinDiff(s.totalDurMin)}` : `쪽잠 ${formatMinDiff(s.totalDurMin)}`;
+        const label = isMain ? `통잠 ${formatMinDiff(s.totalDurMin)}` : `2차잠 ${formatMinDiff(s.totalDurMin)}`;
         const memo = s.crossed
           ? `실제 기록 · 전날 ${s.origStart}~${s.origEnd} (총 ${formatMinDiff(s.totalDurMin)})`
           : `실제 기록 · ${s.origStart}~${s.origEnd} (${formatMinDiff(s.totalDurMin)})`;
@@ -932,7 +939,7 @@
       const totalSleepMin = filtered.reduce((acc, s) => acc + s.totalDurMin, 0);
       const totalSleepHr = Number((totalSleepMin / 60).toFixed(2));
       const refSleep = mainIdx >= 0 ? filtered[mainIdx] : filtered[0];
-      const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
+      const baseSh = isNightDuty(curAutoDetectedKey) ? 'N' : (['D','E','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1));
       const shiftForLog = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
       const segTexts = filtered.map(s => `${s.crossed ? '전날 ' : ''}${s.origStart}~${s.origEnd}(${formatMinDiff(s.totalDurMin)})`);
       const summaryMemo = filtered.length === 1
@@ -1022,9 +1029,9 @@
     isNightKeep = !isNightKeep;
     localStorage.setItem('nightKeep', isNightKeep ? '1' : '0');
     updateNightKeepUI();
-    showToast(isNightKeep ? '나이트킵 ON (20:30 출발 · 21:00 출근)' : '일반 나이트 (21:00 출발 · 21:30 출근)');
+    showToast(isNightKeep ? '나이트킵 ON (19:20 샤워 · 20:00 출발)' : '일반 나이트 (19:50 샤워 · 20:30 출발)');
     if (curMode === 'AUTO') renderAuto();
-    else onSliderChange();
+    else setMode(curMode);
   }
 
   function getViewDateStr() {
@@ -1070,11 +1077,20 @@
     const prev = getDutyFor(addDays(dateStr, -1), who);
     const cur = getDutyFor(dateStr, who);
     const next = getDutyFor(addDays(dateStr, 1), who);
-    if (cur === 'N') return prev === 'N' ? 'N' : 'N1';
-    if (cur === 'OFF') return prev === 'N' ? 'N2O' : 'OFF';
+    if (isNightDuty(cur)) {
+      let streak = 1;
+      for (let k = 1; k <= 6; k++) {
+        if (isNightDuty(getDutyFor(addDays(dateStr, -k), who))) streak++;
+        else break;
+      }
+      if (streak === 1) return 'N1';
+      if (streak === 2) return 'N2';
+      return 'N3';
+    }
+    if (cur === 'OFF') return isNightDuty(prev) ? 'N2O' : 'OFF';
     if (cur === 'D') {
       if (prev === 'E') return 'E2D';
-      if (next === 'N') return 'D2N';
+      if (isNightDuty(next)) return 'D2N';
       if (next === 'E') return 'D2E';
       return 'D';
     }
@@ -1144,15 +1160,15 @@
       const d = duties[dStr] || { me: '', wife: '' };
       const isSel = off === viewDateOffset;
       const bothOff = d.me === 'OFF' && d.wife === 'OFF';
-      const meTxt = d.me || '-';
-      const wifeTxt = d.wife || '-';
+      const meDisp = isNightDuty(d.me) ? detectAutoModeKey(dStr, '나') : (d.me || '-');
+      const wifeDisp = isNightDuty(d.wife) ? detectAutoModeKey(dStr, '와이프') : (d.wife || '-');
       const dowCol = dow === '일' ? '#ff8787' : (dow === '토' ? '#91b5ff' : 'var(--sub)');
       html += `
         <div class="day-cell ${isSel ? 'sel' : ''} ${bothOff ? 'both-off' : ''}" onclick="selectDateOffset(${off})">
           <div class="dc-dow" style="color:${dowCol}">${off === 0 ? '오늘' : dow}</div>
           <div class="dc-num">${dStr.slice(8)}</div>
-          <div class="dc-s ${meTxt === 'OFF' ? 'dc-off' : 'dc-me'}">${escHtml(meTxt === 'OFF' ? 'OF' : meTxt)}</div>
-          <div class="dc-s ${wifeTxt === 'OFF' ? 'dc-off' : 'dc-wife'}">${escHtml(wifeTxt === 'OFF' ? 'OF' : wifeTxt)}</div>
+          <div class="dc-s ${meDisp === 'OFF' ? 'dc-off' : 'dc-me'}">${escHtml(meDisp === 'OFF' ? 'OF' : meDisp)}</div>
+          <div class="dc-s ${wifeDisp === 'OFF' ? 'dc-off' : 'dc-wife'}">${escHtml(wifeDisp === 'OFF' ? 'OF' : wifeDisp)}</div>
         </div>
       `;
     }
@@ -1160,6 +1176,8 @@
 
     const d0Str = getViewDateStr();
     const d0 = duties[d0Str] || { me: '', wife: '', memo: '' };
+    const meLabel = isNightDuty(d0.me) ? detectAutoModeKey(d0Str, '나') : (d0.me || '-');
+    const wifeLabel = isNightDuty(d0.wife) ? detectAutoModeKey(d0Str, '와이프') : (d0.wife || '-');
     const badge = document.getElementById('coupleBadge');
     badge.className = 'duty-badge';
     let tip = '';
@@ -1170,18 +1188,22 @@
       badge.textContent = '🏃 부부 오프';
       badge.classList.add('sync');
       tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 둘 다 쉬는 날!${d0.memo ? ' · ' + escHtml(d0.memo) : ''}`;
+    } else if (isNightDuty(d0.me) && isNightDuty(d0.wife)) {
+      badge.textContent = `💑 나이트 동반`;
+      badge.classList.add('sync');
+      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(meLabel)} · 와이프 ${escHtml(wifeLabel)} (13시 점심·16시 2차잠 동기화)${d0.memo ? ' · ' + escHtml(d0.memo) : ''}`;
     } else if (d0.me === d0.wife) {
       badge.textContent = `💑 동기화 (${d0.me})`;
       badge.classList.add('sync');
-      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(d0.me)} · 와이프 ${escHtml(d0.wife)} (리듬 동일)${d0.memo ? ' · ' + escHtml(d0.memo) : ''}`;
-    } else if (d0.me === 'N' || d0.wife === 'N') {
+      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(meLabel)} · 와이프 ${escHtml(wifeLabel)} (리듬 동일)${d0.memo ? ' · ' + escHtml(d0.memo) : ''}`;
+    } else if (isNightDuty(d0.me) || isNightDuty(d0.wife)) {
       badge.textContent = '🤫 나이트 배려';
       badge.classList.add('night');
-      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(d0.me || '-')} · 와이프 ${escHtml(d0.wife || '-')} · 주간 암막 배려`;
+      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(meLabel)} · 와이프 ${escHtml(wifeLabel)} · 주간 암막 배려`;
     } else {
       badge.textContent = '🌙 분리 취침';
       badge.classList.add('sep');
-      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(d0.me || '-')} · 와이프 ${escHtml(d0.wife || '-')} · 기상 시간 다름`;
+      tip = `<b>${d0Str.slice(5)}(${getDowKo(d0Str)})</b> 나 ${escHtml(meLabel)} · 와이프 ${escHtml(wifeLabel)} · 기상 시간 다름`;
     }
     document.getElementById('dutyTip').innerHTML = tip;
   }
@@ -1190,8 +1212,8 @@
     const dateInput = document.getElementById('dutyDate');
     if (!dateInput.value) dateInput.value = getViewDateStr();
     const d = (sheetData.duties && sheetData.duties[dateInput.value]) || {};
-    document.getElementById('dutyMe').value = d.me || '';
-    document.getElementById('dutyWife').value = d.wife || '';
+    document.getElementById('dutyMe').value = isNightDuty(d.me) ? 'N' : (d.me || '');
+    document.getElementById('dutyWife').value = isNightDuty(d.wife) ? 'N' : (d.wife || '');
     document.getElementById('dutyMemo').value = d.memo || '';
   }
 
@@ -1290,9 +1312,16 @@
     showToast('월간듀티표 자동 시계로 전환됨');
   }
 
+  function getAdjustedNapStart(modeKey, baseNapStart) {
+    if (isNightKeep && (modeKey === 'N1' || modeKey === 'N2' || modeKey === 'N3')) {
+      return baseNapStart - 0.5;
+    }
+    return baseNapStart;
+  }
+
   function setMode(m) {
     curMode = m;
-    ['AUTO','D','E','N','OFF','N1','D2E','D2N','E2D','N2O'].forEach(k => {
+    ['AUTO','D','E','OFF','N1','N2','N3','D2E','D2N','E2D','N2O'].forEach(k => {
       const btn = document.getElementById('m-' + k);
       if (btn) btn.classList.toggle('active', k === m);
     });
@@ -1310,10 +1339,11 @@
       setDirty(false);
       curSourceType = 'MANUAL';
       const p = PRESET_DEF[m];
+      const adjNapStart = getAdjustedNapStart(m, p.napStart);
       document.getElementById('bedSlider').value = Math.round((((p.bed % 24) + 24) % 24) * 4);
       document.getElementById('durSlider').value = p.dur;
       document.getElementById('napToggle').checked = !!p.napOn;
-      document.getElementById('napStartSlider').value = Math.round((((p.napStart % 24) + 24) % 24) * 4);
+      document.getElementById('napStartSlider').value = Math.round((((adjNapStart % 24) + 24) % 24) * 4);
       document.getElementById('napDurSlider').value = p.napDur;
       document.getElementById('napControls').style.display = p.napOn ? 'block' : 'none';
       curShift = p.shift;
@@ -1336,8 +1366,9 @@
     } else {
       curSourceType = 'AUTO';
       const p = PRESET_DEF[curAutoDetectedKey] || PRESET_DEF['E'];
+      const adjNapStart = getAdjustedNapStart(curAutoDetectedKey, p.napStart);
       curShift = p.shift;
-      curItems = buildPresetItems(curAutoDetectedKey, p.bed, p.dur, p.napOn, p.napStart, p.napDur);
+      curItems = buildPresetItems(curAutoDetectedKey, p.bed, p.dur, p.napOn, adjNapStart, p.napDur);
       document.getElementById('resetAutoBtn').style.display = 'none';
     }
 
@@ -1352,12 +1383,12 @@
         document.getElementById('logMemo').value = existingTodayLog.memo || '';
       } else {
         const p = PRESET_DEF[curAutoDetectedKey] || PRESET_DEF['E'];
-        const baseSh = ['D','E','N','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1);
+        const baseSh = isNightDuty(curAutoDetectedKey) ? 'N' : (['D','E','OFF'].includes(curAutoDetectedKey) ? curAutoDetectedKey : curAutoDetectedKey.slice(0, 1));
         document.getElementById('logDate').value = curDateStr;
         document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseSh) ? baseSh : 'E';
         document.getElementById('logBed').value = hrToClockStr(p.bed);
         document.getElementById('logWake').value = hrToClockStr(p.bed + p.dur);
-        document.getElementById('logHours').value = Number((p.dur + (p.napOn ? p.napDur : 0)).toFixed(2));
+        document.getElementById('logHours').value = Number((p.dur + (p.napOn ? p.napDur / 60 : 0)).toFixed(2));
       }
     }
     renderAll();
@@ -1369,12 +1400,12 @@
     onSliderChange();
   }
 
-  function setNapQuick(durHr) {
-    document.getElementById('napDurSlider').value = durHr;
+  function setNapQuick(durMin) {
+    document.getElementById('napDurSlider').value = durMin;
     onSliderChange();
   }
 
-  function buildPresetItems(modeKey, bedHr, durHr, napOn, napStartHr, napDurHr) {
+  function buildPresetItems(modeKey, bedHr, durHr, napOn, napStartHr, napDurMin) {
     const slots = new Array(1440).fill(null).map(() => ({
       label: '자유·휴식', category: '자유', memo: '여유 시간 (자정 이후 야식 금지)'
     }));
@@ -1392,20 +1423,29 @@
       }
     };
 
-    const nShower = isNightKeep ? 1190 : 1220;
-    const nLeave  = isNightKeep ? 1230 : 1260;
-    const nTxt = isNightKeep ? '나이트킵! 19:50 샤워 · 20:30 출발(21:00 출근)' : '일반 나이트! 20:20 샤워 · 21:00 출발(21:30 출근)';
+    // 일반 나이트: 19:20 기상(10분 버퍼) · 19:50 샤워 · 20:30 출발
+    // 나이트킵(30분 앞당김): 18:50 기상 · 19:20 샤워 · 20:00 출발
+    const nWake   = isNightKeep ? 1130 : 1160;
+    const nShower = isNightKeep ? 1160 : 1190;
+    const nLeave  = isNightKeep ? 1200 : 1230;
+    const nTxt = isNightKeep ? '나이트킵! 19:20 샤워 · 20:00 출발' : '19:50 샤워 · 20:30 출발';
+    const nWakeTxt = isNightKeep
+      ? '18:50 알람(10분 버퍼) → 19:00 간단 저녁·커피'
+      : '19:20 알람(10분 버퍼) → 19:30 간단 저녁·커피';
 
     if (modeKey === 'D' || modeKey === 'D2E' || modeKey === 'D2N') {
       paint(330, 350, { label: '기상·준비', category: '준비식사', memo: '05:50 샤워 전 가볍게 기상' });
       paint(350, 390, { label: '샤워·출발', category: '준비식사', memo: '05:50 샤워 · 06:30 출발' });
       markWork(390, 960, '데이 근무·귀가', '07:00 출근 · 휴게없음 · 14시 전 커피마감 · 평균 16:00 귀가');
-      paint(960, 990, { label: '선택 쪽잠', category: '쪽잠', memo: '귀가 후 피곤하면 딱 20~30분 컷 (말똥하면 패스)' });
-      paint(1080, 1140, { label: '저녁 식사', category: '준비식사', memo: '취침 3시간 전 식사 마무리' });
       if (modeKey === 'D2N') {
-        paint(1260, 1440, { label: '늦취침 준비', category: '자유', memo: '내일 첫 나이트! 01:00~01:30 취침 목표' });
-      } else if (modeKey === 'D2E') {
-        paint(1260, 1440, { label: '휴식·늦취침', category: '자유', memo: '내일 이브닝! 02:00 취침까지 여유' });
+        paint(960, 990, { label: '저녁 식사', category: '준비식사', memo: '귀가 후 식사 · 30분 이상 소화 후 낮잠' });
+        paint(1260, 1440, { label: '늦취침 준비', category: '자유', memo: '내일 N1! 새벽 01:30 취침 목표' });
+      } else {
+        paint(960, 990, { label: '선택 쪽잠', category: '쪽잠', memo: '귀가 후 피곤하면 딱 20~30분 컷 (말똥하면 패스)' });
+        paint(1080, 1140, { label: '저녁 식사', category: '준비식사', memo: '취침 3시간 전 식사 마무리' });
+        if (modeKey === 'D2E') {
+          paint(1260, 1440, { label: '휴식·늦취침', category: '자유', memo: '내일 이브닝! 02:00 취침까지 여유' });
+        }
       }
     } else if (modeKey === 'E2D') {
       paint(330, 350, { label: '기상·햇빛', category: '준비식사', memo: 'E→D 전환! 눈 뜨자마자 밝은 빛' });
@@ -1418,22 +1458,25 @@
       markWork(810, 1360, '이브닝 근무·귀가', '휴게없음 · 18시 쉐이크 · 19시 커피마감 · 평균 22:40 귀가');
       paint(1360, 1400, { label: '귀가·샤워', category: '준비식사', memo: '샤워 후 조명 줄이기 · 야식 금지' });
     } else if (modeKey === 'N1') {
-      paint(510, 630, { label: '기상·아점', category: '준비식사', memo: '첫 나이트 날! 오전 여유 있게 휴식' });
-      paint(1110, nShower, { label: '저녁·준비', category: '준비식사', memo: '든든하게 먹고 나이트 출근 준비' });
+      paint(540, 780, { label: '오전 휴식·대기', category: '자유', memo: '오전 재취침 금지 · 13시 이후 카페인 금지' });
+      paint(780, 840, { label: '점심 식사', category: '준비식사', memo: '메인 식사 든든하게 (부부 함께)' });
+      paint(840, isNightKeep ? 930 : 960, { label: '소화·휴식', category: '자유', memo: '2차 잠 전 소화 확보' });
+      paint(nWake, nShower, { label: '기상·간단저녁·커피', category: '준비식사', memo: nWakeTxt });
       paint(nShower, nLeave, { label: '샤워·출발', category: '준비식사', memo: nTxt });
-      markWork(nLeave, 1440, isNightKeep ? '나이트킵 시작' : '나이트 시작', '휴게없음 · 초반 커피 OK · 02~03시 전 카페인 마감');
-    } else if (modeKey === 'N') {
-      markWork(0, 495, '나이트 근무·귀가', '02~03시 카페인 마감 · 빛 차단 귀가 · 평균 08:15 도착');
-      paint(495, 540, { label: '귀가·샤워', category: '준비식사', memo: '씻고 바로 암막 취침 (폰 최소화)' });
-      paint(960, 1050, { label: '기상·식사', category: '준비식사', memo: '오후 기상 후 식사·수분 보충' });
-      paint(1140, nShower, { label: '저녁·준비', category: '준비식사', memo: '가볍게 식사 후 출근 준비' });
+      markWork(nLeave, 1440, isNightKeep ? 'N1 나이트킵 시작' : 'N1 나이트 시작', '초반 커피 OK · 02:30 전 카페인 마감');
+    } else if (modeKey === 'N2' || modeKey === 'N3') {
+      markWork(0, 495, `${modeKey} 근무·귀가`, '02:30 전 커피 마감 · 빛 차단 귀가 · 평균 08:15 도착');
+      paint(495, 540, { label: '귀가·사과·샤워', category: '준비식사', memo: '가볍게만 먹고 09:00 바로 암막 취침' });
+      paint(780, 840, { label: '점심 식사', category: '준비식사', memo: '13:00 기상 후 메인 식사 든든하게' });
+      paint(840, isNightKeep ? 930 : 960, { label: '소화·휴식', category: '자유', memo: '2차 잠 전 소화 확보' });
+      paint(nWake, nShower, { label: '기상·간단저녁·커피', category: '준비식사', memo: nWakeTxt });
       paint(nShower, nLeave, { label: '샤워·출발', category: '준비식사', memo: nTxt });
-      markWork(nLeave, 1440, isNightKeep ? '나이트킵 시작' : '나이트 시작', '초반 커피 OK');
+      markWork(nLeave, 1440, isNightKeep ? `${modeKey} 나이트킵 시작` : `${modeKey} 나이트 시작`, '초반 커피 OK · 02:30 전 카페인 마감');
     } else if (modeKey === 'N2O') {
-      markWork(0, 495, '나이트 막판·귀가', '02시 카페인 마감 · 선글라스 귀가 · 평균 08:15 도착');
-      paint(495, 540, { label: '귀가·샤워', category: '준비식사', memo: '짧게 4시간만 자고 13시에 깨기!' });
-      paint(780, 900, { label: '기상·햇빛·아점', category: '핵심체크', memo: '13시 기상 후 햇빛 쐬어 생체시계 리셋' });
-      paint(1110, 1200, { label: '저녁 식사', category: '준비식사', memo: '밤 23시 정상 취침 복귀 준비' });
+      markWork(0, 495, '나이트 막판·귀가', '02:30 카페인 마감 · 선글라스 귀가 · 평균 08:15 도착');
+      paint(495, 540, { label: '귀가·샤워', category: '준비식사', memo: '딱 4시간만 자고 13:00 기상!' });
+      paint(780, 900, { label: '기상·햇빛·점심', category: '핵심체크', memo: '13:00 기상 후 햇빛 쐬어 생체시계 리셋' });
+      paint(1110, 1200, { label: '저녁 식사', category: '준비식사', memo: '밤 23:00 정상 취침 복귀 준비' });
     } else {
       paint(480, 570, { label: '기상·공복운동', category: '핵심체크', memo: '아침 햇빛 + 평소 강도 60~70%' });
       paint(570, 690, { label: '아점·식사', category: '준비식사', memo: '여유로운 오프 아점' });
@@ -1441,9 +1484,9 @@
     }
 
     hasConflict = false;
-    const paintSleep = (startHr, lengthHr, label, cat, memo) => {
+    const paintSleep = (startHr, lengthMin, label, cat, memo) => {
       const sIdx = Math.round((((startHr % 24) + 24) % 24) * 60);
-      const count = Math.round(lengthHr * 60);
+      const count = Math.round(lengthMin);
       for (let k = 0; k < count; k++) {
         const idx = (sIdx + k) % 1440;
         if (workMask[idx]) hasConflict = true;
@@ -1451,17 +1494,25 @@
       }
     };
 
-    const mainLabel = napOn ? `1차 통잠 ${formatDur(durHr)}` : `통잠 ${formatDur(durHr)}`;
+    const mainMin = Math.round(durHr * 60);
+    const mainLabel = napOn ? `1차 통잠 ${formatMinDiff(mainMin)}` : `통잠 ${formatMinDiff(mainMin)}`;
     const mainMemo = (modeKey === 'D2E' || modeKey === 'D2N')
       ? '전날 밤 취침 이어짐 · 나비엔 매트 35도'
-      : '나비엔 매트 35도 · 연속 통잠 구간';
-    paintSleep(bedHr, durHr, mainLabel, '수면', mainMemo);
+      : '나비엔 매트 35도 · 1차 수면';
+    paintSleep(bedHr, mainMin, mainLabel, '수면', mainMemo);
 
     if (napOn) {
       const isNightBed = modeKey === 'N2O' && napStartHr >= 22;
       const napCat = isNightBed ? '수면' : '쪽잠';
-      const napLabel = isNightBed ? '밤 정상취침' : (napDurHr <= 0.75 ? `쪽잠 ${formatDur(napDurHr)}` : `보충잠 ${formatDur(napDurHr)}`);
-      paintSleep(napStartHr, napDurHr, napLabel, napCat, isNightBed ? '생체시계 복귀 취침' : '분할·보충 수면 (알람 필수)');
+      const napLabel = isNightBed
+        ? '밤 정상취침'
+        : (napDurMin <= 45 ? `쪽잠 ${formatMinDiff(napDurMin)}` : `2차 잠 ${formatMinDiff(napDurMin)}`);
+      const napMemo = isNightBed
+        ? '생체시계 복귀 취침'
+        : (modeKey === 'N1' || modeKey === 'N2' || modeKey === 'N3'
+          ? `분할 2차 수면 · ${minToStr(nWake)} 알람 (10분 버퍼)`
+          : '분할·보충 수면 (알람 필수)');
+      paintSleep(napStartHr, napDurMin, napLabel, napCat, napMemo);
     }
 
     const shiftText = (PRESET_DEF[modeKey] && PRESET_DEF[modeKey].shift) || modeKey;
@@ -1495,7 +1546,7 @@
     const durHr = Number(document.getElementById('durSlider').value);
     const napOn = document.getElementById('napToggle').checked;
     const napStartHr = Number(document.getElementById('napStartSlider').value) / 4;
-    const napDurHr = Number(document.getElementById('napDurSlider').value);
+    const napDurMin = Number(document.getElementById('napDurSlider').value);
 
     const bedStr = hrToClockStr(bedHr);
     const wakeStr = hrToClockStr(bedHr + durHr);
@@ -1503,18 +1554,18 @@
     document.getElementById('durVal').textContent = formatDur(durHr);
 
     const napS = hrToClockStr(napStartHr);
-    const napE = hrToClockStr(napStartHr + napDurHr);
+    const napE = hrToClockStr(napStartHr + napDurMin / 60);
     document.getElementById('napStartVal').textContent = `${napS} → ${napE}`;
-    document.getElementById('napDurVal').textContent = formatDur(napDurHr);
+    document.getElementById('napDurVal').textContent = formatMinDiff(napDurMin);
 
     curDateStr = getViewDateStr();
-    curItems = buildPresetItems(curMode, bedHr, durHr, napOn, napStartHr, napDurHr);
+    curItems = buildPresetItems(curMode, bedHr, durHr, napOn, napStartHr, napDurMin);
 
-    const baseShift = ['D','E','N','OFF'].includes(curMode) ? curMode : curMode.slice(0, 1);
+    const baseShift = isNightDuty(curMode) ? 'N' : (['D','E','OFF'].includes(curMode) ? curMode : curMode.slice(0, 1));
     document.getElementById('logShift').value = ['D','E','N','OFF'].includes(baseShift) ? baseShift : 'E';
     document.getElementById('logBed').value = bedStr;
     document.getElementById('logWake').value = wakeStr;
-    document.getElementById('logHours').value = Number((durHr + (napOn ? napDurHr : 0)).toFixed(2));
+    document.getElementById('logHours').value = Number((durHr + (napOn ? napDurMin / 60 : 0)).toFixed(2));
     renderAll();
   }
 
@@ -1549,13 +1600,18 @@
       milestones.push({ m: 840, txt: '☕ 14:00 커피 마감' });
       milestones.push({ m: 960, txt: '🏠 16:00 평균 귀가' });
     } else if (baseSh.startsWith('N')) {
-      const nSh = isNightKeep ? 1190 : 1220;
-      const nLv = isNightKeep ? 1230 : 1260;
-      if (baseSh !== 'N첫날') {
+      const nNapS = isNightKeep ? 930 : 960;
+      const nWake = isNightKeep ? 1130 : 1160;
+      const nSh   = isNightKeep ? 1160 : 1190;
+      const nLv   = isNightKeep ? 1200 : 1230;
+      if (baseSh !== 'N1') {
         milestones.push({ m: 150, txt: '☕ 02:30 커피 마감' });
         milestones.push({ m: 495, txt: '🏠 08:15 평균 귀가' });
       }
       if (baseSh !== 'N→OFF') {
+        milestones.push({ m: 780, txt: '🍚 13:00 점심 식사' });
+        milestones.push({ m: nNapS, txt: `🩷 ${minToStr(nNapS)} 2차 잠 취침` });
+        milestones.push({ m: nWake, txt: `⏰ ${minToStr(nWake)} 기상·간단저녁·커피` });
         milestones.push({ m: nSh, txt: `🚿 ${minToStr(nSh)} 샤워 시작` });
         milestones.push({ m: nLv, txt: `🚗 ${minToStr(nLv)} 출근 출발` });
       }
@@ -1569,6 +1625,9 @@
     const nextMs = milestones.find(x => x.m > nowM);
     if (nextMs) {
       document.getElementById('liveNextText').textContent = `다음: ${nextMs.txt} (${formatMinDiff(nextMs.m - nowM)} 남음)`;
+    } else if (baseSh === 'D→N') {
+      const toBed = (1440 - nowM) + 90;
+      document.getElementById('liveNextText').textContent = `다음: 🌙 01:30 N1 취침 목표 (${formatMinDiff(toBed)} 남음)`;
     } else if (baseSh.startsWith('E')) {
       const toBed = (1440 - nowM) + 120;
       document.getElementById('liveNextText').textContent = `다음: 🌙 02:00 취침 목표 (${formatMinDiff(toBed)} 남음 · 야식 금지)`;
@@ -1592,9 +1651,12 @@
     const badge = document.getElementById('condBadge');
     badge.className = 'pill';
     const isTransDay = curShift === 'D→E' || curShift === 'D→N' || curShift === 'N→OFF';
+    const isN1Day = curShift === 'N1' || curShift === 'N첫날';
     if (hasConflict) {
       badge.textContent = '⚠️ 근무 겹침';
       badge.classList.add('warn');
+    } else if (isN1Day && sleepHr >= 9.0 && sleepHr <= 11.5) {
+      badge.textContent = '🌙 N1 비축 완료';
     } else if (isTransDay && sleepHr >= 4.5) {
       badge.textContent = '🔄 전환일 리듬';
       badge.classList.add('mid');
